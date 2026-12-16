@@ -50,7 +50,7 @@ CANALE_LABEL = {
     "aggiornamenti": "canale degli aggiornamenti (repo fedelex-aggiornamenti)",
 }
 
-PAGINA_DOWNLOAD = "https://SEGNAPOSTO-132c.invalid/scarica.html"  # SEGNAPOSTO: URL vero della pagina (132c), non deciso; la CI non deve pubblicare con questo valore
+PAGINA_DOWNLOAD = "https://bot-telegram-miniapp-ten.vercel.app/scarica.html"  # FASE 132c: pagina nel sito della Mini App (dominio verificato 200 il 2026-12-16)
 
 
 SISTEMA_LABEL = {
