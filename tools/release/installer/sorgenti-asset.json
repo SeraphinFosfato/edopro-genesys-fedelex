@@ -1,0 +1,191 @@
+{
+  "_comment": "Texture e font dell'interfaccia di EDOPro, presi dalla distribuzione ufficiale di Project Ignis (FASE 132a, punto 4). Mai committati nel repo: la CI li scarica, verifica lo SHA-256 ed estrae SOLO le voci di 'estrai' (tools/release/fetch_assets.py). Le prime 36 voci texture sono quelle che gframe/image_manager.cpp rifiuta di avviare senza (ASSERT_TEXTURE_LOADED); le 6 successive sono quelle che il client carica con ripiego. Licenze: textures/CREDITS.md.txt (AGPLv3+ / GPLv2) e fonts/NotoSansJP-Regular-OFL.txt (SIL OFL 1.1), estratte insieme. Per cambiare versione: nuovo url + sha256 misurato sul file scaricato.",
+  "sorgente": {
+    "nome": "ProjectIgnis-EDOPro-41.0.2-windows.zip",
+    "url": "https://github.com/ProjectIgnis/edopro-assets/releases/download/41.0.2/ProjectIgnis-EDOPro-41.0.2-windows.zip",
+    "sha256": "b8f28259266f60db2e67b318cfd6cf29887c64e59de9889b094cb6274c2feba4",
+    "byte": 94798514
+  },
+  "estrai": [
+    {
+      "da": "ProjectIgnis/textures/cover.png",
+      "a": "textures/cover.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/unknown.jpg",
+      "a": "textures/unknown.jpg"
+    },
+    {
+      "da": "ProjectIgnis/textures/act.png",
+      "a": "textures/act.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/attack.png",
+      "a": "textures/attack.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/chain.png",
+      "a": "textures/chain.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/negated.png",
+      "a": "textures/negated.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/number.png",
+      "a": "textures/number.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/lp.png",
+      "a": "textures/lp.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/lpf.png",
+      "a": "textures/lpf.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/mask.png",
+      "a": "textures/mask.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/equip.png",
+      "a": "textures/equip.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/target.png",
+      "a": "textures/target.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/chaintarget.png",
+      "a": "textures/chaintarget.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/lim.png",
+      "a": "textures/lim.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/ot.png",
+      "a": "textures/ot.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/f1.jpg",
+      "a": "textures/f1.jpg"
+    },
+    {
+      "da": "ProjectIgnis/textures/f2.jpg",
+      "a": "textures/f2.jpg"
+    },
+    {
+      "da": "ProjectIgnis/textures/f3.jpg",
+      "a": "textures/f3.jpg"
+    },
+    {
+      "da": "ProjectIgnis/textures/bg.png",
+      "a": "textures/bg.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field2.png",
+      "a": "textures/field2.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparent2.png",
+      "a": "textures/field-transparent2.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field3.png",
+      "a": "textures/field3.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparent3.png",
+      "a": "textures/field-transparent3.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field.png",
+      "a": "textures/field.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparent.png",
+      "a": "textures/field-transparent.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field4.png",
+      "a": "textures/field4.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparent4.png",
+      "a": "textures/field-transparent4.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/fieldSP2.png",
+      "a": "textures/fieldSP2.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparentSP2.png",
+      "a": "textures/field-transparentSP2.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/fieldSP3.png",
+      "a": "textures/fieldSP3.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparentSP3.png",
+      "a": "textures/field-transparentSP3.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/fieldSP.png",
+      "a": "textures/fieldSP.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparentSP.png",
+      "a": "textures/field-transparentSP.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/fieldSP4.png",
+      "a": "textures/fieldSP4.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/field-transparentSP4.png",
+      "a": "textures/field-transparentSP4.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/settings.png",
+      "a": "textures/settings.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/cover2.png",
+      "a": "textures/cover2.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/bg_deck.png",
+      "a": "textures/bg_deck.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/bg_menu.png",
+      "a": "textures/bg_menu.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/checkbox_16.png",
+      "a": "textures/checkbox_16.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/checkbox_32.png",
+      "a": "textures/checkbox_32.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/checkbox_64.png",
+      "a": "textures/checkbox_64.png"
+    },
+    {
+      "da": "ProjectIgnis/textures/CREDITS.md.txt",
+      "a": "textures/CREDITS.md.txt"
+    },
+    {
+      "da": "ProjectIgnis/fonts/NotoSansJP-Regular.otf",
+      "a": "fonts/NotoSansJP-Regular.otf"
+    },
+    {
+      "da": "ProjectIgnis/fonts/NotoSansJP-Regular-OFL.txt",
+      "a": "fonts/NotoSansJP-Regular-OFL.txt"
+    }
+  ]
+}

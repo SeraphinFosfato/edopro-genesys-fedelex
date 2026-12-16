@@ -249,6 +249,20 @@ ensure_configs_json() {
 	return 1
 }
 
+# FASE 132a: texture e font dell'interfaccia (senza, il client rifiuta di
+# avviarsi: gframe/image_manager.cpp). Il tarball nudo non li ha; il pacchetto
+# dell'installatore unico (package_linux_installer.sh) li mette accanto a
+# questo script. Si copia SOLO cio' che manca: mai sopra quello dell'utente.
+ensure_assets() {
+	local data_dir="$1" d
+	for d in textures fonts; do
+		if [[ -d "$SCRIPT_DIR/$d" && ! -e "$data_dir/$d" ]]; then
+			cp -r "$SCRIPT_DIR/$d" "$data_dir/$d"
+			log "$d/ copiato nella cartella dati (dal pacchetto)"
+		fi
+	done
+}
+
 # ───────────── pulizia della cartella dati (FASE 61, D241) ─────────────────
 # Un vecchio aggiornatore difettoso scompattava lo zip di aggiornamento nella
 # CWD invece che accanto all'eseguibile (client-update.md §6bis/§6ter nel
@@ -481,6 +495,7 @@ do_install() {
 	mkdir -p "$data_dir"
 
 	ensure_configs_json "$data_dir" || true # non bloccante: vedi funzione
+	ensure_assets "$data_dir"
 
 	cleanup_data_dir_remnants "$data_dir" "$PROGRAM_DIR"
 

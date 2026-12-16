@@ -1,71 +1,93 @@
 {
-  "_comment": "Fonte unica per cosa allega una release (D218, FASE 48). Una voce per artefatto allegato da release.yml. destinatario: 'persona' = pensato per essere scaricato ed estratto a mano; 'aggiornatore' = installabile solo dal ClientUpdater integrato (Utils::UnzipArchive sa aprire solo ZIP), non va scaricato a mano. Il testo per le persone (README.md) si genera da qui con tools/release/gen_release_text.py, verificato idempotente da check_artifacts_manifest.py.",
+  "_comment": "Fonte unica per cosa allega una release (D218, FASE 48; FASE 132: due canali). Una voce per file allegato da release.yml. canale: 'pubblico' = la release di questo repo, che i giocatori vedono (SOLO i 3 installatori); 'aggiornamenti' = le release, con lo stesso tag, del repo fedelex-aggiornamenti, dove punta il manifesto firmato. letto_dal_manifesto: true se l'aggiornatore o il launcher scaricano il file dall'URL del manifesto: non puo' stare nel canale pubblico (check_artifacts_manifest.py). destinatario: 'persona' / 'aggiornatore' (installabile solo dal ClientUpdater, Utils::UnzipArchive apre solo ZIP) / 'launcher' (file nudo installato da fedelex-launcher, non ZIP). Il tarball Linux e il pacchetto zip Windows sono ingressi degli installatori, non si allegano piu'. Il testo per le persone si genera con tools/release/gen_release_text.py.",
   "artifacts": [
     {
-      "file": "ygoprodll",
-      "sistema": "linux",
-      "destinatario": "persona",
-      "contenuto": "Client Linux x64 nudo. Linka dinamicamente le librerie del sistema che ha compilato (ubuntu-latest): su una distribuzione diversa puo' non partire (\"error while loading shared libraries\"). Resta per chi ha gia' le librerie giuste."
-    },
-    {
-      "file": "edopro-custom-linux-x64.tar.gz",
-      "sistema": "linux",
-      "destinatario": "persona",
-      "contenuto": "Client Linux x64 con la propria chiusura di dipendenze accanto (lib/), un installatore (install.sh, mai sudo) e le licenze delle librerie ridistribuite (notices/). Da preferire per un'installazione manuale: vedi il LEGGIMI.txt dentro il pacchetto."
-    },
-    {
-      "file": "edopro-custom-windows-x86-package.zip",
+      "file": "Fedelex-Setup-Windows.exe",
       "sistema": "windows",
       "destinatario": "persona",
-      "contenuto": "Client Windows x86, da preferire per un'installazione manuale. Contiene ygopro.exe, strings/fedelex.conf (senza, le etichette del filtro punti restano \"???\", D202) e notices/ con le licenze delle 19 librerie collegate staticamente (D219). Istruzioni nel LEGGIMI.txt dentro il pacchetto."
+      "canale": "pubblico",
+      "letto_dal_manifesto": false,
+      "contenuto": "Installatore Windows (Inno Setup, per utente in %LOCALAPPDATA%\\Fedelex, senza amministratore): porta il client, texture e font dell'interfaccia e le licenze. SmartScreen puo' avvisare finche' l'eseguibile non e' firmato con un certificato."
+    },
+    {
+      "file": "Fedelex-Setup-Linux.run",
+      "sistema": "linux",
+      "destinatario": "persona",
+      "canale": "pubblico",
+      "letto_dal_manifesto": false,
+      "contenuto": "Installatore Linux in un file solo (makeself): installa sotto $HOME senza sudo e lancia install.sh. Serve renderlo eseguibile (chmod +x) o aprirlo con doppio clic dove il sistema lo permette."
+    },
+    {
+      "file": "Fedelex-Android.apk",
+      "sistema": "android",
+      "destinatario": "persona",
+      "canale": "pubblico",
+      "letto_dal_manifesto": false,
+      "contenuto": "Client Android: APK firmato, da installare a mano la prima volta (serve consentire l'installazione da questa fonte). Stessa chiave e stesso contenuto di fedelex-android.apk del canale degli aggiornamenti."
     },
     {
       "file": "edopro-custom-linux-x64.zip",
       "sistema": "linux",
       "destinatario": "aggiornatore",
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": true,
       "contenuto": "Stesso eseguibile Linux di sopra, impacchettato nel solo formato che il ClientUpdater integrato sa installare da solo (ZIP). Non scaricarlo a mano: e' per il manifesto di aggiornamento firmato."
     },
     {
       "file": "edopro-custom-windows-x86.zip",
       "sistema": "windows",
       "destinatario": "aggiornatore",
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": true,
       "contenuto": "Stesso eseguibile Windows di sopra, impacchettato nel solo formato che il ClientUpdater integrato sa installare da solo (ZIP). Non scaricarlo a mano: e' per il manifesto di aggiornamento firmato."
     },
     {
-      "file": "fedelex-launcher",
+      "file": "ygoprodll",
       "sistema": "linux",
-      "destinatario": "persona",
-      "contenuto": "Launcher Linux nudo (FASE 64, design/launcher.md): quello che il giocatore avvia davvero, controlla gli aggiornamenti ed esegue il simulatore. Gia' dentro il tarball sopra: questo allegato serve solo a chi lo vuole prendere da solo."
+      "destinatario": "launcher",
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": true,
+      "contenuto": "Simulatore Linux nudo, letto dal launcher (launcher_files del manifesto firmato): confrontato per hash e installato sotto bin/. Non scaricarlo a mano."
     },
     {
       "file": "ygoprodll.exe",
       "sistema": "windows",
       "destinatario": "launcher",
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": true,
       "contenuto": "Simulatore Windows nudo, SOLO per il launcher (D244, ALLEGATI_LAUNCHER): confrontato per hash e installato da fedelex-launcher sotto bin/. Non scaricarlo a mano: non ha licenze ne' istruzioni allegate."
     },
     {
       "file": "fedelex.conf",
       "sistema": "linux",
       "destinatario": "launcher",
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": true,
       "contenuto": "Le stringhe di questo fork (etichette del filtro punti), SOLO per il launcher (D244, ALLEGATI_LAUNCHER, role 'strings'): installa sia su Linux che su Windows, il campo 'sistema' qui sopra e' nominale. Non scaricarlo a mano."
+    },
+    {
+      "file": "fedelex-android.apk",
+      "sistema": "android",
+      "destinatario": "aggiornatore",
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": true,
+      "contenuto": "APK Android letto dall'aggiornatore (manifesto firmato, os \"android\"). Stesso file di Fedelex-Android.apk del canale pubblico. Gli aggiornamenti sono accettati da Android solo se firmati con la stessa chiave: non cambia mai."
     },
     {
       "file": "ygoprodll.debug",
       "sistema": "linux",
       "destinatario": "persona",
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": false,
       "contenuto": "Informazioni di debug del simulatore Linux (FASE 66, D247 punto 6), staccate dal binario distribuito per farlo scendere da 67 a ~10 MB. Non serve per giocare: scaricalo solo se devi leggere un crash con gdb (va messo accanto al binario che e' andato in crash, stesso nome con .debug)."
-    },
-    {
-      "file": "fedelex-android.apk",
-      "sistema": "android",
-      "destinatario": "persona",
-      "contenuto": "Client Android (FASE 119, design/fork-edopro/android.md): APK firmato, da installare a mano la prima volta (serve consentire l'installazione da questa fonte); poi si aggiorna da solo dal manifesto firmato, con la finestra di conferma di Android. Il nome e' lo stesso del manifesto (os \"android\"). Gli aggiornamenti sono accettati da Android solo se firmati con la stessa chiave: non cambia mai."
     },
     {
       "file": "SHA256SUMS",
       "sistema": "tutti",
       "destinatario": "persona",
-      "contenuto": "Hash SHA-256 di ogni altro allegato di questa release (audit 2026-10-11). Per verificare un file scaricato a mano: mettilo nella stessa cartella e lancia `sha256sum -c --ignore-missing SHA256SUMS`."
+      "canale": "aggiornamenti",
+      "letto_dal_manifesto": false,
+      "contenuto": "Hash SHA-256 degli altri allegati di questo canale. Per verificare: `sha256sum -c --ignore-missing SHA256SUMS`."
     }
   ]
 }

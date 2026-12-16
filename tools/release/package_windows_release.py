@@ -51,30 +51,15 @@ NOTICES_WINDOWS_DIR = REPO_ROOT / "notices-windows"
 LEGGIMI_TESTO = """\
 EDOPro - client con supporto alla point list (build Windows x86)
 
-Questo pacchetto NON e' un'installazione completa di EDOPro: e' solo il
-client. Ha bisogno dei dati di un'installazione EDOPro gia' presente
-(cards.cdb, script/, config/, textures/, fonts).
-
-Installazione
-  1. Estrai questo ZIP in una cartella dove hai il permesso di scrivere
-     (la tua cartella utente, i Documenti, il Desktop). NON estrarlo
-     dentro "C:\\Program Files" o dentro una cartella sincronizzata da
-     OneDrive: entrambe possono impedire al client di creare la cartella
-     crashdumps/ per permessi, ed e' una causa nota di crash silenziosi
-     su Windows.
-  2. Apri la cartella dove sta il tuo eseguibile EDOPro esistente.
-  3. Copia dentro, accanto a quell'eseguibile:
-       ygopro.exe    (il launcher: e' quello che avvii, FASE 64)
-       bin\          (la cartella intera: contiene il simulatore vero)
-       strings/      (la cartella intera)
-  4. Avvia ygopro.exe da quella cartella (non bin\ygoprodll.exe
-     direttamente: il launcher controlla gli aggiornamenti e poi avvia il
-     simulatore da solo).
+Questa cartella e' l'ingresso dell'installatore Windows (Fedelex-Setup-Windows.exe,
+FASE 132): non si distribuisce piu' a mano. L'installatore la porta in
+%LOCALAPPDATA%\\Fedelex insieme a texture e font dell'interfaccia (da una
+distribuzione ufficiale di EDOPro, hash verificato) e a config\\configs.json.
+Si avvia ygopro.exe (il launcher), mai bin\\ygoprodll.exe direttamente: il
+launcher controlla gli aggiornamenti e poi avvia il simulatore.
 
 La cartella strings/ contiene le etichette che questo fork aggiunge
-("Points:"/"Stats:" nel filtro per costo della point list). Senza di
-essa il client parte comunque, ma quelle due etichette restano "???" in
-ogni lingua.
+("Points:"/"Stats:" nel filtro per costo della point list).
 
 Questa build e' compilata su Windows con MSVC, un file solo, nessun
 redistribuibile da installare (il runtime e' collegato staticamente
