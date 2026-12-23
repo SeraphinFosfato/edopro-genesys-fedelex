@@ -35,6 +35,9 @@
 #include "fmt.h"
 #include "game.h"
 #include "game_config.h"
+#include "judge_client.h"
+#include "duelclient.h"
+#include "replay_mode.h"
 #include "logging.h"
 #include "menu_handler.h"
 #include "replay.h"
@@ -170,7 +173,7 @@ void Game::BuildPlayerPanel() {
 	btnPlayerIcon->setDrawBorder(false);
 	btnPlayerIcon->setToolTipText(L"Profilo");
 
-	wPlayer = env->addWindow(Scale(300, 60, 740, 540), false, L"Il mio profilo");
+	wPlayer = env->addWindow(Scale(300, 50, 740, 560), false, L"Il mio profilo");
 	wPlayer->getCloseButton()->setVisible(false);
 	wPlayer->setVisible(false);
 	stPlayerProfile = env->addStaticText(L"", Scale(20, 30, 420, 120), false, true, wPlayer);
@@ -249,6 +252,8 @@ void Game::ClearPlayerProfile() {
 	forced_nickname.clear();
 	player_profile_requested = false;
 	player_api_queue.clear();
+	player_role.clear();
+	judge_ticket.clear();
 	ebNickName->setEnabled(true);
 	ebNickNameOnline->setEnabled(true);
 	for(auto* w : { wPlayer, wPubDeck, wCloud, wCloudDecks })
@@ -287,6 +292,12 @@ void Game::PlayerPanelFrame() {
 			deck_link_id.clear();
 			PopupMessage(L"Mazzo non trovato o non raggiungibile.");
 		}
+	}
+	// FASE 124d: la scheda Judge Chat serve solo dove il contratto lo vuole; ritiro periodico del biglietto.
+	JudgeChatFrame(JudgeButtonVisible(logged, (dInfo.isInDuel || dInfo.isReplay) && !dInfo.isSingleMode));
+	if(!judge_ticket.empty() && NowMs() >= judge_next_poll_ms && player_api_queue.empty() && !gTitleCheckin->ApiRequestRunning()) {
+		judge_next_poll_ms = NowMs() + 3000;
+		QueuePlayerApi("judge_poll", "GET", "/v1/client/judge/questions/" + judge_ticket);
 	}
 	if(!player_api_queue.empty() && !gTitleCheckin->ApiRequestRunning()) {
 		auto call = std::move(player_api_queue.front());
@@ -361,6 +372,7 @@ void Game::OnPlayerApiResult(const TitleCheckin::ApiResult& r) {
 		if(!Ok(r) || !j.is_object())
 			return; // all'avvio niente rumore: il nickname resta quello locale
 		const auto nick = JStr(j, "nickname");
+		player_role = JStr(j, "role");
 		const auto& rank = j.contains("rank") ? j["rank"] : nlohmann::json();
 		const auto& xp = j.contains("experience") ? j["experience"] : nlohmann::json();
 		std::wstring rank_text = W(JStr(rank, "grade"));
@@ -379,6 +391,10 @@ void Game::OnPlayerApiResult(const TitleCheckin::ApiResult& r) {
 			ebNickName->setEnabled(false);
 			ebNickNameOnline->setEnabled(false);
 		}
+		return;
+	}
+	if(tag.compare(0, 6, "judge_") == 0) {
+		OnJudgeChatApi(r);
 		return;
 	}
 	if(tag == "pubs") {
@@ -606,6 +622,21 @@ void Game::OnPubDeckDeckChanged() {
 	section("!side\n", deck.side);
 	if(ebPubDeckTitle->getText()[0] == 0)
 		ebPubDeckTitle->setText(cbPubDeckDeck->getItem(sel));
+}
+
+// Replay da mandare al bot: in un replay il file aperto (gia' oscurato), in una partita lo stato visto finora.
+bool Game::CollectJudgeReplay(std::string& out) {
+	if(dInfo.isReplay) {
+		const auto name = ReplayMode::cur_replay.GetReplayName();
+		if(name.empty() || (!ReadFile(name, out) && !ReadFile(Replay::GetReplayFilePath(name), out)))
+			return false;
+	} else {
+		std::vector<uint8_t> blob;
+		if(!DuelClient::BuildJudgeSnapshot(blob))
+			return false;
+		out.assign(blob.begin(), blob.end());
+	}
+	return !out.empty() && out.size() <= 512u * 1024u; // stesso tetto del bot (MAX_YRPX_BYTES)
 }
 
 void Game::OnPlayerPanelButton(int id) {
