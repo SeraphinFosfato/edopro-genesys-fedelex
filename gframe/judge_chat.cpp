@@ -370,11 +370,13 @@ public:
 
 		// ---- quota ----
 		if(avail) {
-			const auto q = JudgeQuotaFor(g.jc_quota_plan, g.jc_quota_left, g.jc_quota_total);
+			const auto q = JudgeQuotaFor(g.jc_quota_plan, g.jc_quota_left, g.jc_quota_total, g.jc_quota_bonus, g.jc_quota_unlimited);
 			if(q.known) {
 				int x = quotaR.UpperLeftCorner.X;
 				const int sh = std::max(3, g.Scale(5)), sy = quotaR.UpperLeftCorner.Y + (quotaH - sh) / 2;
-				if(q.segments) {
+				if(q.unlimited) {
+					// solo testo
+				} else if(q.segments) {
 					const int sw = g.Scale(14);
 					for(int i = 0; i < q.total; ++i) {
 						drv->draw2DRectangle(i < q.left ? C_ACC : 0xff333a4c, irr::core::recti(x, sy, x + sw, sy + sh), &clip);
@@ -386,7 +388,7 @@ public:
 					drv->draw2DRectangle(C_ACC, irr::core::recti(x, sy, x + bwd * q.left / std::max(1, q.total), sy + sh), &clip);
 					x += bwd;
 				}
-				font->drawustring(q.label, irr::core::recti(x + gap, quotaR.UpperLeftCorner.Y, quotaR.LowerRightCorner.X, quotaR.LowerRightCorner.Y), q.finished ? C_BAD : C_DIM, false, true, &clip);
+				font->drawustring(q.label, irr::core::recti(q.unlimited ? x : x + gap, quotaR.UpperLeftCorner.Y, quotaR.LowerRightCorner.X, quotaR.LowerRightCorner.Y), q.finished ? C_BAD : C_DIM, false, true, &clip);
 			}
 		}
 		IGUIElement::draw();
@@ -653,6 +655,8 @@ void Game::OnJudgeChatApi(const TitleCheckin::ApiResult& r) {
 			jc_quota_plan = JStr(q, "plan");
 			jc_quota_left = static_cast<int>(std::max(0LL, JNum(q, "left")));
 			jc_quota_total = static_cast<int>(std::max(0LL, JNum(q, "total")));
+			jc_quota_bonus = static_cast<int>(std::max(0LL, JNum(q, "bonus")));
+			jc_quota_unlimited = q.contains("illimitate") && q["illimitate"].is_boolean() && q["illimitate"].get<bool>();
 		}
 		return;
 	}

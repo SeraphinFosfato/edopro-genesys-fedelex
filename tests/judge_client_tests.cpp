@@ -67,6 +67,9 @@ int RunJudgeClientTests() {
 	// quota
 	const auto q = JudgeQuotaFor("free", 2, 3);
 	check(q.segments && q.label == L"2 domande su 3 in 7 giorni" && JudgeQuotaFor("free", 1, 3).label == L"1 domanda su 3 in 7 giorni", "quota: etichetta e singolare");
+	check(JudgeQuotaFor("free", 3, 1, 2).label == L"3 domande su 1 +2 in 7 giorni" && JudgeQuotaFor("free", 3, 1, 2).total == 3 && JudgeQuotaFor("free", 3, 1, 2).segments, "quota: bonus accanto al limite, disegnato come posti in piu'");
+	check(JudgeQuotaFor("piano3", 30, 25, 5).label == L"30 domande su 25 +5 in 7 giorni" && !JudgeQuotaFor("piano3", 30, 25, 5).segments && JudgeQuotaFor("free", 9, 1, 0).left == 1, "quota: bonus su piano a barra; senza bonus left non supera il limite");
+	check(JudgeQuotaFor("staff", 0, 0, 0, true).known && JudgeQuotaFor("staff", 0, 0, 0, true).unlimited && !JudgeQuotaFor("staff", 0, 0, 0, true).finished && JudgeQuotaFor("staff", 0, 0, 0, true).label == L"Domande illimitate", "quota: staff illimitato");
 	check(JudgeQuotaFor("pack", 0, 10).finished && !JudgeQuotaFor("pack", 0, 10).segments && JudgeQuotaFor("pack", 4, 10).label == L"4 domande su 10" && !JudgeQuotaFor("pack", 0, 0).known, "quota: pacchetto a barra, finita, ignota");
 
 	// contatore

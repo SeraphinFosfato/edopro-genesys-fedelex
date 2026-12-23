@@ -813,7 +813,8 @@ public:
 		std::wstring last_question;
 	} jc;
 	std::string jc_quota_plan;
-	int jc_quota_left = 0, jc_quota_total = 0;
+	int jc_quota_left = 0, jc_quota_total = 0, jc_quota_bonus = 0;
+	bool jc_quota_unlimited = false;
 	bool jc_quota_asked = false, jc_active = false;
 	irr::gui::IGUITab* tabJudge = nullptr;
 	irr::gui::IGUIElement* jcView = nullptr;

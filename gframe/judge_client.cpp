@@ -180,19 +180,26 @@ long long JudgeParseIsoMs(const std::string& s) {
 	return ms; // il bot scrive sempre UTC ("Z")
 }
 
-JudgeQuotaView JudgeQuotaFor(const std::string& plan, int left, int total) {
+JudgeQuotaView JudgeQuotaFor(const std::string& plan, int left, int total, int bonus, bool unlimited) {
 	JudgeQuotaView q;
+	if(unlimited) {
+		q.known = q.unlimited = true;
+		q.label = L"Domande illimitate";
+		return q;
+	}
 	if(total <= 0)
 		return q;
+	if(bonus < 0)
+		bonus = 0;
 	q.known = true;
-	q.total = total;
-	q.left = left < 0 ? 0 : (left > total ? total : left);
-	q.segments = total <= 5;
+	q.total = total + bonus;
+	q.left = left < 0 ? 0 : (left > q.total ? q.total : left);
+	q.segments = q.total <= 5;
 	q.finished = q.left == 0;
 	if(q.finished)
 		q.label = L"Domande finite";
 	else
-		q.label = std::to_wstring(q.left) + (q.left == 1 ? L" domanda su " : L" domande su ") + std::to_wstring(total) + (plan == "pack" ? L"" : L" in 7 giorni");
+		q.label = std::to_wstring(q.left) + (q.left == 1 ? L" domanda su " : L" domande su ") + std::to_wstring(total) + (bonus > 0 ? L" +" + std::to_wstring(bonus) : L"") + (plan == "pack" ? L"" : L" in 7 giorni");
 	return q;
 }
 

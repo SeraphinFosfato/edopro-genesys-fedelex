@@ -67,15 +67,17 @@ JudgeCountdown JudgeCountdownFor(long long first_created_ms, long long now_ms);
 // created_at del bot ("2026-11-26T21:59:45.123Z") in millisecondi dall'epoca; -1 se non si legge.
 long long JudgeParseIsoMs(const std::string& iso);
 
-// Barretta della quota: segmenti (fino a 5) oppure barra; testo accanto.
+// Barretta della quota: segmenti (fino a 5) oppure barra; testo accanto. `total` della vista = limite + bonus
+// (quello che si disegna); l'etichetta tiene separato il bonus («su 1 +2»). Staff Master+: `unlimited`, solo testo.
 struct JudgeQuotaView {
 	bool known = false;
 	int left = 0, total = 0;
 	bool segments = false;
 	bool finished = false;
+	bool unlimited = false;
 	std::wstring label;
 };
-JudgeQuotaView JudgeQuotaFor(const std::string& plan, int left, int total);
+JudgeQuotaView JudgeQuotaFor(const std::string& plan, int left, int total, int bonus = 0, bool unlimited = false);
 
 // Contatore sotto il campo: solo indicativo, decide il bot.
 int JudgeCountWords(const std::wstring& text);
