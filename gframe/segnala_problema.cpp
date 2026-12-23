@@ -148,7 +148,7 @@ void Game::PopulateSegnalaWindow() {
 	btnSegnalaNonOra = env->addButton(Scale(350, 110, 450, 135), wSegnala, BUTTON_SEGNALA_NONORA, L"Non ora");
 	stSegnalaCat = env->addStaticText(L"Che problema hai?", Scale(20, 32, 450, 52), false, false, wSegnala);
 	cbSegnalaCat = env->addComboBox(Scale(20, 54, 450, 79), wSegnala);
-	stSegnalaAltro = env->addStaticText(L"Descrivi il problema (al massimo 500 caratteri, senza dati personali che non servono):", Scale(20, 84, 450, 118), false, true, wSegnala);
+	stSegnalaAltro = env->addStaticText(L"Descrivi il problema (al massimo 500 caratteri). Non scrivere dati personali tuoi o di altri che non servono.", Scale(20, 84, 450, 118), false, true, wSegnala);
 	ebSegnalaAltro = env->addEditBox(L"", Scale(20, 120, 450, 145), true, wSegnala);
 	ebSegnalaAltro->setMax(500);
 	stSegnalaPassi = env->addStaticText(L"Cosa stavi facendo? (facoltativo)", Scale(20, 150, 450, 170), false, false, wSegnala);
@@ -189,6 +189,13 @@ void Game::SegnalaLayout() {
 	ebSegnalaAltro->setVisible(altro);
 	stSegnalaCorr->setVisible(form && segnala_corretta);
 	ebSegnalaCorr->setVisible(form && segnala_corretta);
+	// L'avviso sugli allegati (testo di «Legale») e' lungo: senza il campo della correzione ne prende il posto,
+	// con il campo i due riquadri a piu' righe si accorciano.
+	const bool corr = form && segnala_corretta;
+	ebSegnalaPassi->setRelativePosition(Scale(20, 172, 450, corr ? 207 : 222));
+	stSegnalaCorr->setRelativePosition(Scale(20, 211, 450, 229));
+	ebSegnalaCorr->setRelativePosition(Scale(20, 231, 450, 266));
+	stSegnalaElenco->setRelativePosition(Scale(20, corr ? 270 : 226, 450, 394));
 	btnSegnalaSend->setVisible(form && !segnala_cat_fail);
 	btnSegnalaSend->setEnabled(segnala_cat_ok && !segnala_invio);
 	btnSegnalaRetry->setVisible(form && segnala_cat_fail);
@@ -310,7 +317,7 @@ void Game::SegnalaApri(IpotesiBlocco ip) {
 		d.schermate.push_back(s.jpeg);
 	segnala_fase = ip == IpotesiBlocco::Nessuna ? 2 : 1;
 	if(segnala_fase == 1)
-		stSegnalaDomanda->setText((std::wstring(IpotesiDomanda(ip)) + L"\n\nQuesta è una stima fatta sul tuo dispositivo, non una diagnosi.").data());
+		stSegnalaDomanda->setText((std::wstring(IpotesiDomanda(ip)) + L"\nIl client ha notato che potresti essere bloccato. Questa stima è fatta sul tuo dispositivo e parte solo se invii la segnalazione.").data());
 	ebSegnalaAltro->setText(L"");
 	ebSegnalaPassi->setText(L"");
 	ebSegnalaCorr->setText(L"");

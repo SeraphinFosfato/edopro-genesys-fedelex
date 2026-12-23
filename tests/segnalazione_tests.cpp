@@ -116,9 +116,13 @@ int RunSegnalazioneTests() {
 		s.senza_allegati = true;
 		const auto j = nlohmann::json::parse(CostruisciCorpo(s));
 		check(!j.contains("allegati") && j["dove"] == "Menu principale" && j["piattaforma"] == "linux" && j["categoria"] == "altro", "senza allegati: solo testo e piattaforma");
-		check(ElencoAllegati(s).find(L"Nessun allegato") != std::wstring::npos, "senza allegati: l'elenco lo dice");
+		check(!j.contains("dispositivo"), "senza allegati: niente modello del telefono");
+		check(ElencoAllegati(s).find(L"Nessun allegato") != std::wstring::npos && ElencoAllegati(s).find(L"modello") == std::wstring::npos, "senza allegati: l'elenco lo dice");
 		s.senza_allegati = false;
-		check(ElencoAllegati(s).find(L"schermate") != std::wstring::npos && ElencoAllegati(s).find(L"replay") != std::wstring::npos, "elenco: schermate e replay");
+		const auto e = ElencoAllegati(s);
+		check(e.find(L"schermate") != std::wstring::npos && e.find(L"replay") != std::wstring::npos, "elenco: schermate e replay");
+		check(e.find(L"il modello del telefono") != std::wstring::npos && e.find(L"Possono mostrare nomi e messaggi") != std::wstring::npos, "elenco: modello e avviso sulle schermate (Legale)");
+		check(e.find(L"Li vede lo staff") != std::wstring::npos && e.find(L"informativa") != std::wstring::npos && e.find(L"«Senza allegati»") != std::wstring::npos, "elenco: chi li vede, informativa, Senza allegati (Legale)");
 	}
 	{ // UTF-8 non valido nel testo: non butta giu' l'invio
 		s.passi = std::string("ok \xff\xfe fine");

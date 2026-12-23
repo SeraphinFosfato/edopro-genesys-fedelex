@@ -197,7 +197,7 @@ std::string GzipStored(const std::string& dati) {
 std::string CostruisciCorpo(const Segnalazione& s) {
 	nlohmann::json j{ { "dove", s.dove }, { "passi", s.passi }, { "versioneClient", s.versione_client },
 		{ "piattaforma", s.piattaforma }, { "versioneOs", s.versione_os } };
-	if(!s.dispositivo.empty())
+	if(!s.dispositivo.empty() && !s.senza_allegati) // il modello del telefono e' fra le cose che «Senza allegati» toglie (D-146)
 		j["dispositivo"] = s.dispositivo;
 	if(!s.categoria.empty()) {
 		j["categoria"] = s.categoria;
@@ -231,17 +231,30 @@ std::string CostruisciCorpo(const Segnalazione& s) {
 }
 
 std::wstring ElencoAllegati(const Segnalazione& s) {
-	std::wstring o = L"Parte sempre: il testo che scrivi, la piattaforma e la versione del sistema e del client.";
+	// Testo di «Legale» (D-146), composto con quello che parte davvero. Le versioni sono campi obbligatori del bot.
+	const std::wstring sempre = L"Parte sempre: il testo che scrivi, la piattaforma e le versioni del client e del sistema.";
 	if(s.senza_allegati)
-		return o + L"\nNessun allegato: solo il testo e la piattaforma.";
-	if(!s.log_gzip.empty())
-		o += L"\nIl registro degli errori del client (senza nome utente, indirizzi e credenziali).";
-	if(!s.eventi_json.empty())
-		o += L"\nGli ultimi passaggi fra schermate ed errori (solo nomi tecnici, nessun testo).";
-	if(!s.schermate.empty())
-		o += L"\nLe schermate qui sotto (della sola finestra del client; possono mostrare nickname e chat): togli quelle che non vuoi mandare.";
+		return sempre + L"\nNessun allegato.";
+	std::vector<std::wstring> voci;
 	if(!s.replay.empty())
-		o += L"\nIl replay della partita.";
+		voci.push_back(L"il replay della partita");
+	if(!s.log_gzip.empty())
+		voci.push_back(L"il log del client");
+	if(!s.eventi_json.empty())
+		voci.push_back(L"gli ultimi passaggi fra le schermate (solo nomi tecnici)");
+	if(!s.dispositivo.empty())
+		voci.push_back(L"il modello del telefono");
+	std::wstring o = sempre;
+	if(!voci.empty()) {
+		o += L"\nInsieme alla segnalazione inviamo: ";
+		for(size_t i = 0; i < voci.size(); ++i)
+			o += (i == 0 ? L"" : (i + 1 == voci.size() ? L" e " : L", ")) + voci[i];
+		o += L".";
+	}
+	if(!s.schermate.empty())
+		o += L"\nE fino a 3 schermate, che puoi guardare e togliere una per una. Possono mostrare nomi e messaggi della partita: toglile se non vuoi mandarle.";
+	if(!voci.empty() || !s.schermate.empty())
+		o += L"\nServono solo a capire il problema. Li vede lo staff, li conserviamo come descritto nell'informativa sulla privacy. Se non vuoi inviarli, tocca «Senza allegati».";
 	return o;
 }
 
