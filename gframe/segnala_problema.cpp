@@ -1,6 +1,7 @@
 // FASE 131b (D-146): finestra «Segnala un problema». Cosa parte e come si ripulisce: segnalazione.h; quando scatta una
 // proposta: rilevamento_blocco.h. Qui solo GUI, cattura in memoria e invio. Contratto: design/judge/ponte.md (nel vault).
 #include <algorithm>
+#include <cstdlib>
 #include <chrono>
 #include <string>
 #include <vector>
@@ -172,10 +173,32 @@ void Game::PopulateSegnalaWindow() {
 	btnSegnalaRetry = env->addButton(Scale(20, 556, 140, 582), wSegnala, BUTTON_SEGNALA_RETRY, L"Riprova");
 	btnSegnalaNoAtt = env->addButton(Scale(150, 556, 300, 582), wSegnala, BUTTON_SEGNALA_NOATT, L"Senza allegati");
 	btnSegnalaClose = env->addButton(Scale(340, 556, 450, 582), wSegnala, BUTTON_SEGNALA_CLOSE, L"Chiudi");
-	// bottone nella barra della partita e del replay, sotto «Abbandona»
-	btnSegnalaDuel = env->addButton(Scale(205, 88, 295, 112), 0, BUTTON_SEGNALA_DUEL, L"Segnala");
-	btnSegnalaDuel->setAlignment(irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE);
+	// In partita e nel replay: bandierina in alto a destra (oltre la barra dei punti vita, che finisce a x 986) che apre un
+	// pannello laterale. Sotto «Abbandona» copriva «Chain: OFF» (segnalazione dell'utente del 2026-12-23).
+	{
+		constexpr int N = 32; // asta chiara, drappo rosso con la coda a V; texture in memoria come l'icona del profilo
+		auto* img = driver->createImage(irr::video::ECF_A8R8G8B8, irr::core::dimension2du(N, N));
+		img->fill(irr::video::SColor(0, 0, 0, 0));
+		for(int y = 3; y < 30; ++y)
+			for(int x = 6; x < 9; ++x)
+				img->setPixel(x, y, irr::video::SColor(255, 225, 225, 225));
+		for(int y = 4; y < 19; ++y)
+			for(int x = 9; x < 28 - std::max(0, 6 - std::abs(y - 11)); ++x)
+				img->setPixel(x, y, irr::video::SColor(255, 215, 45, 45));
+		auto* tex = driver->addTexture("segnala_bandierina", img);
+		img->drop();
+		btnSegnalaDuel = env->addButton(Scale(988, 4, 1020, 36), 0, BUTTON_SEGNALA_DUEL, L"");
+		btnSegnalaDuel->setImage(tex);
+		btnSegnalaDuel->setScaleImage(true);
+		btnSegnalaDuel->setUseAlphaChannel(true);
+		btnSegnalaDuel->setToolTipText(L"Segnalazioni");
+	}
+	wSegnalaLato = env->addStaticText(L"", Scale(812, 4, 984, 42), true, false, 0, -1, true);
+	auto* btnLato = env->addButton(Scale(6, 6, 166, 32), wSegnalaLato, BUTTON_SEGNALA_LATO, L"Segnala un problema");
+	for(irr::gui::IGUIElement* e : std::initializer_list<irr::gui::IGUIElement*>{ btnSegnalaDuel, wSegnalaLato, btnLato })
+		e->setAlignment(irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE);
 	btnSegnalaDuel->setVisible(false);
+	wSegnalaLato->setVisible(false);
 }
 
 void Game::SegnalaLayout() {
@@ -390,7 +413,10 @@ void Game::SegnalaFrame(bool logged) {
 		segnala_ip_attesa = IpotesiBlocco::Nessuna;
 		SegnalaApri(ip);
 	}
-	btnSegnalaDuel->setVisible(logged && (dInfo.isInDuel || dInfo.isReplay) && !dInfo.isSingleMode && segnala_fase == 0);
+	const bool bandierina = logged && (dInfo.isInDuel || dInfo.isReplay) && !dInfo.isSingleMode && segnala_fase == 0;
+	btnSegnalaDuel->setVisible(bandierina);
+	if(!bandierina)
+		wSegnalaLato->setVisible(false);
 	if(segnala_fase == 2 && cbSegnalaCat->getSelected() != segnala_cat_sel) {
 		segnala_cat_sel = cbSegnalaCat->getSelected();
 		SegnalaLayout();
@@ -399,8 +425,12 @@ void Game::SegnalaFrame(bool logged) {
 
 void Game::OnSegnalaButton(int id) {
 	switch(id) {
-	case BUTTON_SEGNALA_MENU:
 	case BUTTON_SEGNALA_DUEL:
+		wSegnalaLato->setVisible(!wSegnalaLato->isVisible());
+		break;
+	case BUTTON_SEGNALA_MENU:
+	case BUTTON_SEGNALA_LATO:
+		wSegnalaLato->setVisible(false);
 		if(segnala_fase == 0)
 			SegnalaApri(IpotesiBlocco::Nessuna);
 		break;

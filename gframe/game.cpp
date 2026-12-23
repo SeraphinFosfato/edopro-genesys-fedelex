@@ -81,6 +81,10 @@ inline T AlignElementWithParent(T elem) {
 
 namespace ygo {
 
+// Fondo del menu principale: 8 bottoni da 35 (l'ultimo finisce a 305) + margine. Vale alla creazione E al ridimensionamento:
+// con 131b la creazione era passata a 520 e il ridimensionamento era rimasto a 485, tagliando «Esci» (segnalazioni #2 e #4).
+static constexpr int MAIN_MENU_BOTTOM = 520;
+
 #if EDOPRO_ANDROID || EDOPRO_IOS
 #define AddComboBox(env, ...) irr::gui::CGUICustomComboBox::addCustomComboBox(env, __VA_ARGS__)
 #else
@@ -262,7 +266,7 @@ void Game::Initialize() {
 	int mainMenuWidth = std::max(280, static_cast<int>(titleWidth / dpi_scale + 15));
 	mainMenuLeftX = 510 - mainMenuWidth / 2;
 	mainMenuRightX = 510 + mainMenuWidth / 2;
-	wMainMenu = env->addWindow(Scale(mainMenuLeftX, 200, mainMenuRightX, 520), false, EDOPRO_VERSION_STRING);
+	wMainMenu = env->addWindow(Scale(mainMenuLeftX, 200, mainMenuRightX, MAIN_MENU_BOTTOM), false, EDOPRO_VERSION_STRING);
 	wMainMenu->getCloseButton()->setVisible(false);
 	//wMainMenu->setVisible(!is_from_discord);
 #define OFFSET(x1, y1, x2, y2) Scale(10, 30 + offset, mainMenuWidth - 10, 60 + offset)
@@ -4535,7 +4539,7 @@ void Game::OnResize() {
 		stAbout->setRelativePosition(irr::core::recti(10, 10, minwidth, minheight));
 	}
 	wRoomListPlaceholder->setRelativePosition(irr::core::recti(0, 0, window_size.Width, window_size.Height));
-	wMainMenu->setRelativePosition(ResizeWin(mainMenuLeftX, 200, mainMenuRightX, 485));
+	wMainMenu->setRelativePosition(ResizeWin(mainMenuLeftX, 200, mainMenuRightX, MAIN_MENU_BOTTOM));
 	wTitleAuth->setRelativePosition(ResizeWinFromCenter(0, 0, wTitleAuth->getRelativePosition().getWidth(), wTitleAuth->getRelativePosition().getHeight(), 135));
 	wDecklist->setRelativePosition(ResizeWinFromCenter(0, 0, wDecklist->getRelativePosition().getWidth(), wDecklist->getRelativePosition().getHeight(), 135));
 	for(auto* w : { wPlayer, wPubDeck, wCloud })

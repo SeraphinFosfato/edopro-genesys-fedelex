@@ -840,6 +840,7 @@ public:
 	irr::gui::IGUIEditBox *ebSegnalaAltro = nullptr, *ebSegnalaPassi = nullptr, *ebSegnalaCorr = nullptr;
 	irr::gui::IGUIButton *btnSegnalaSi = nullptr, *btnSegnalaNo = nullptr, *btnSegnalaNonOra = nullptr, *btnSegnalaSend = nullptr,
 		*btnSegnalaNoAtt = nullptr, *btnSegnalaRetry = nullptr, *btnSegnalaClose = nullptr, *btnSegnalaDuel = nullptr, *btnSegnalaTogli[3] = {};
+	irr::gui::IGUIStaticText* wSegnalaLato = nullptr;
 	irr::gui::IGUIImage* imgSegnala[3] = {};
 	irr::video::ITexture* texSegnala[3] = {};
 	ygo::RilevamentoBlocco blocco; // solo thread principale: gli altri thread passano da SegnalaEvento()
