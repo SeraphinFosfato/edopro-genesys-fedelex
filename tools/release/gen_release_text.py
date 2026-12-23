@@ -45,6 +45,14 @@ DESTINATARIO_LABEL = {
     "launcher": "SOLO per il launcher — non scaricarlo a mano",
 }
 
+CANALE_LABEL = {
+    "pubblico": "release pubblica",
+    "aggiornamenti": "canale degli aggiornamenti (repo fedelex-aggiornamenti)",
+}
+
+PAGINA_DOWNLOAD = "https://bot-telegram-miniapp-ten.vercel.app/scarica.html"  # FASE 132c: pagina nel sito della Mini App (dominio verificato 200 il 2026-12-16)
+
+
 SISTEMA_LABEL = {
     "linux": "Linux",
     "windows": "Windows",
@@ -68,8 +76,19 @@ def genera_testo() -> str:
     for a in artifacts:
         sistema = SISTEMA_LABEL.get(a["sistema"], a["sistema"])
         dest = DESTINATARIO_LABEL.get(a["destinatario"], a["destinatario"])
-        righe.append(f"- **`{a['file']}`** ({sistema}, {dest})")
+        righe.append(f"- **`{a['file']}`** ({sistema}, {dest}; {CANALE_LABEL[a['canale']]})")
         righe.append(f"  {a['contenuto']}")
+    return "\n".join(righe) + "\n"
+
+
+def genera_corpo() -> str:
+    """Corpo della release pubblica (FASE 132a punto 6): una riga per file
+    pubblico e il link alla pagina di download. Niente istruzioni di copia a mano."""
+    righe = ["Scarica l'installatore per il tuo sistema, oppure usa la pagina di download:",
+             PAGINA_DOWNLOAD, ""]
+    for a in carica_artifacts():
+        if a["canale"] == "pubblico":
+            righe.append(f"- **{SISTEMA_LABEL[a['sistema']]}**: `{a['file']}`")
     return "\n".join(righe) + "\n"
 
 
@@ -89,6 +108,9 @@ def main() -> int:
     args = sys.argv[1:]
     blocco = genera_testo()
 
+    if args == ["--corpo"]:
+        sys.stdout.write(genera_corpo())
+        return 0
     if not args:
         sys.stdout.write(blocco)
         return 0

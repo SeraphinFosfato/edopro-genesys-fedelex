@@ -188,10 +188,17 @@ bool MenuHandler::OnEvent(const irr::SEvent& event) {
 					mainGame->UpdateTitleAuthButton();
 					mainGame->ClearPlayerProfile();
 					mainGame->ebTitleCredential->setText(L"");
-					mainGame->stTitleAuthStatus->setText(L"");
-					mainGame->stMessage->setText(L"Disconnesso: la chiave di licenza è stata cancellata da questo client.\n"
-												 L"La point list personalizzata resta caricata fino alla chiusura del gioco.");
-					mainGame->PopupElement(mainGame->wMessage);
+					// FASE 133: niente piu' wMessage qui. Il giro dopo, il prompt
+					// automatico di MainLoop (chiave vuota + menu visibile) apriva
+					// wTitleAuth SOPRA il messaggio ancora aperto, e finche' wMessage
+					// e' visibile OnEvent scarta ogni clic tranne il suo OK: Salva
+					// non faceva niente. Si va dritti alla finestra della chiave e la
+					// frase sta dentro di lei.
+					mainGame->stTitleAuthStatus->setText(L"Disconnesso: la chiave è stata cancellata da questo client.\n"
+														 L"La point list personalizzata resta caricata fino alla chiusura del gioco.");
+					mainGame->title_auth_prompted = true;
+					mainGame->HideElement(mainGame->wMainMenu);
+					mainGame->ShowElement(mainGame->wTitleAuth);
 				}
 				break;
 			}

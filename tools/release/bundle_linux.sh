@@ -432,9 +432,11 @@ cp "$REPO_ROOT/tools/release/installer/installer-data/configs.json" "$STAGE/inst
 cat >"$STAGE/LEGGIMI.txt" <<EOF
 EDOPro - client con supporto alla point list (build Linux x64)
 
-Questo pacchetto NON e' un'installazione completa di EDOPro: e' solo il
-client. Ha bisogno dei dati di un'installazione EDOPro gia' presente
-(cards.cdb, script/, config/, textures/, fonts).
+Questo tarball e' l'ingresso dell'installatore Linux (Fedelex-Setup-Linux.run,
+FASE 132): non si distribuisce piu' da solo. Da solo non porta textures/ e
+fonts/, che il client esige: li aggiunge l'installatore (da una distribuzione
+ufficiale di EDOPro, hash verificato) e install.sh li copia nella cartella dati.
+Cards.cdb e script/ li scarica il client al primo avvio.
 
 Installazione consigliata
   Esegui, dalla cartella estratta dal tarball:

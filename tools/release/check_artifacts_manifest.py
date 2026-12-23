@@ -36,44 +36,68 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_release_text  # noqa: E402
 
 
+CANALI = ("pubblico", "aggiornamenti")
+MAX_PUBBLICI = 3  # FASE 132: solo i tre installatori
+
+
+def carica() -> list[dict]:
+    return json.loads(ARTIFACTS_JSON.read_text(encoding="utf-8"))["artifacts"]
+
+
 def file_del_manifesto() -> set[str]:
-    dati = json.loads(ARTIFACTS_JSON.read_text(encoding="utf-8"))
-    return {a["file"] for a in dati["artifacts"]}
+    return {a["file"] for a in carica()}
 
 
-def file_allegati_da_release_yml() -> set[str]:
-    """Estrae i nomi di file dalla riga/blocco `gh release create` del
-    workflow. I percorsi sono scritti come `dist/<nome>`: si toglie il
-    prefisso di cartella, che non fa parte del nome dell'artefatto."""
+def errori_canali(artifacts: list[dict]) -> list[str]:
+    """FASE 132a: ogni voce ha un canale valido; un file letto dal manifesto
+    non puo' stare nel canale pubblico; il canale pubblico ha al massimo 3 file."""
+    err = []
+    for a in artifacts:
+        if a.get("canale") not in CANALI:
+            err.append(f"{a['file']}: canale mancante o sconosciuto ({a.get('canale')!r})")
+        elif a.get("letto_dal_manifesto") and a["canale"] == "pubblico":
+            err.append(f"{a['file']}: letto dal manifesto ma nel canale pubblico "
+                       "(gli aggiornamenti si fermerebbero se sparisse o cambiasse nome)")
+    pubblici = [a["file"] for a in artifacts if a.get("canale") == "pubblico"]
+    if len(pubblici) > MAX_PUBBLICI:
+        err.append(f"canale pubblico con {len(pubblici)} file (massimo {MAX_PUBBLICI}): " + ", ".join(pubblici))
+    return err
+
+
+def file_allegati_da_release_yml() -> dict[str, set[str]]:
+    """Per ogni `gh release create ... --title` del workflow, i file `<cartella>/<nome>`
+    allegati, divisi per canale: il canale lo dice `--repo "$REPO_AGGIORNAMENTI"` o
+    `--repo "$REPO_PUBBLICO"`. Ancorato a inizio riga per non prendere i commenti."""
     testo = RELEASE_YML.read_text(encoding="utf-8")
-
-    # Ancorato all'inizio riga (^) con re.MULTILINE per non prendere la
-    # menzione dentro il commento in cima al file ("... chiama mai `gh
-    # release create`."), che non e' seguita da --title e farebbe fallire
-    # il match, o peggio da un match sbagliato se lo fosse per caso.
-    m = re.search(r"^\s*gh release create.*?--title", testo, re.DOTALL | re.MULTILINE)
-    if not m:
+    blocchi = re.findall(r"^\s*gh release create.*?--title", testo, re.DOTALL | re.MULTILINE)
+    if not blocchi:
         raise SystemExit(
             "ERRORE: non trovo il blocco 'gh release create ... --title' "
             f"in {RELEASE_YML}. Il workflow e' cambiato: aggiorna questo "
             "script o il pattern non protegge piu' niente."
         )
-    blocco = m.group(0)
-
-    nomi = set()
-    for riga in blocco.splitlines():
-        riga = riga.strip().rstrip("\\").strip()
-        for token in riga.split():
-            if token.startswith("dist/"):
-                nomi.add(token[len("dist/"):])
-    return nomi
+    out: dict[str, set[str]] = {"pubblico": set(), "aggiornamenti": set()}
+    for blocco in blocchi:
+        m = re.search(r'--repo "\$REPO_(PUBBLICO|AGGIORNAMENTI)"', blocco)
+        if not m:
+            raise SystemExit("ERRORE: un 'gh release create' non dichiara --repo \"$REPO_PUBBLICO|AGGIORNAMENTI\".")
+        canale = "pubblico" if m.group(1) == "PUBBLICO" else "aggiornamenti"
+        for token in blocco.replace("\\", " ").split():
+            if "/" in token and not token.startswith("--"):
+                out[canale].add(token.split("/", 1)[1])
+    return out
 
 
 def main() -> int:
     errori = []
 
+    errori.extend(errori_canali(carica()))
     manifesto = file_del_manifesto()
-    allegati = file_allegati_da_release_yml()
+    per_canale = file_allegati_da_release_yml()
+    allegati = per_canale["pubblico"] | per_canale["aggiornamenti"]
+    for a in carica():
+        if a.get("canale") in CANALI and a["file"] not in per_canale[a["canale"]] and a["file"] in allegati:
+            errori.append(f"{a['file']}: dichiarato nel canale {a['canale']} ma allegato all'altro in release.yml")
 
     solo_in_manifesto = manifesto - allegati
     solo_in_release_yml = allegati - manifesto

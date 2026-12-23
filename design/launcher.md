@@ -1158,3 +1158,17 @@ Oltre a quelli permanenti (§6.6 del `CLAUDE.md` del vault):
   repository di Project Ignis (§6).
 - Il launcher avrebbe bisogno di privilegi, o di scrivere fuori dalla
   cartella utente: fermarsi, è un errore di disegno.
+
+## FASE 132a — dove sta il launcher dopo l'installatore unico (2026-12-16)
+
+- L'installatore Windows (`tools/release/installer/fedelex.iss`) installa per
+  utente in `%LOCALAPPDATA%\Fedelex`: il launcher risolve la cartella dati
+  come la propria cartella, salvo il marcatore `.data-dir`
+  <!-- verifica: grep -qF 'std::string data_dir = program_dir;' EdoproForkGSY/edopro_custom/launcher/main.cpp -->
+  quindi una cartella scrivibile per l'utente è esattamente ciò che serve.
+- Il launcher e l'aggiornatore non dipendono dal nome del repo delle release:
+  usano gli URL assoluti del manifesto firmato. Nel codice il nome del repo
+  compare solo come link «Releases» da aprire nel browser
+  <!-- verifica: grep -qF 'edopro-genesys-fedelex/releases' EdoproForkGSY/edopro_custom/gframe/game.cpp -->
+- Texture e font non stanno nel repo: `tools/release/installer/sorgenti-asset.json`
+  fissa URL e SHA-256 della distribuzione ufficiale, `fetch_assets.py` li estrae.

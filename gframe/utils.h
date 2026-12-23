@@ -174,6 +174,8 @@ namespace ygo {
 		// site is unaffected.
 		static void Reboot(bool show_changelog = true);
 		static bool StartLauncher();
+		// FASE 133: su Linux StartLauncher() prenota soltanto; questa fa l'exec a fine programma.
+		static void ExecPendingLauncher();
 
 		static std::wstring ReadPuzzleMessage(epro::wstringview script_name);
 

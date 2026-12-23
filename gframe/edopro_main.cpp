@@ -2,6 +2,7 @@
 #include "cli_args.h"
 #include "text_types.h"
 #include "repo_cloner.h"
+#include "utils.h"
 
 #if EDOPRO_WINDOWS
 #define WIN32_LEAN_AND_MEAN
@@ -84,5 +85,7 @@ extern "C" int real_main(int argc, epro::path_char** argv) {
 	cli_args = ParseArguments(argc, argv);
 	if(cli_args[ONLY_CLONE_REPOS].enabled)
 		return repo_cloner_main(cli_args);
-	return edopro_main(cli_args);
+	const int ret = edopro_main(cli_args);
+	ygo::Utils::ExecPendingLauncher(); // FASE 133: torna solo se non c'e' niente da eseguire o l'exec fallisce
+	return ret;
 }

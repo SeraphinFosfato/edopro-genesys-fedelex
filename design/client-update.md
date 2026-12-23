@@ -212,6 +212,17 @@ il workflow della banlist pubblica già in quella radice.
 
 ### 7bis. I file del manifesto devono essere ZIP — e oggi non lo sono
 
+> **Aggiornamento FASE 132a (2026-12-16) — vale solo per `files[]`.** I
+> `launcher_files[]` (`ygoprodll`, `ygoprodll.exe`, `fedelex.conf`) sono file
+> nudi e **non** passano da `Unzip`: il launcher li scarica, ne verifica la
+> SHA-256 e li scrive direttamente in `bin/<name>`
+> <!-- verifica: grep -qF 'dest.final_path = program_dir + "/bin/" + file.name;' EdoproForkGSY/edopro_custom/launcher/main.cpp -->
+> mentre solo `files[]` arriva a `UnzipArchive` in modalità ZIP
+> <!-- verifica: grep -qF 'EFAT_ZIP' EdoproForkGSY/edopro_custom/gframe/utils.cpp -->
+> Dalla FASE 132 gli URL del manifesto puntano alle release del repo
+> `fedelex-aggiornamenti`, non più a quella pubblica (che ha solo gli
+> installatori): `tools/release/artifacts.json`, campo `canale`.
+
 Verificato leggendo il codice il 2026-09-26, non assunto: ogni voce di
 `files[]` viene scaricata in `./updates/<name>` e poi passata a
 `Utils::UnzipArchive` (`client_updater.cpp`, `ClientUpdater::Unzip`), che
