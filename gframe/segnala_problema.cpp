@@ -173,27 +173,43 @@ void Game::PopulateSegnalaWindow() {
 	btnSegnalaRetry = env->addButton(Scale(20, 556, 140, 582), wSegnala, BUTTON_SEGNALA_RETRY, L"Riprova");
 	btnSegnalaNoAtt = env->addButton(Scale(150, 556, 300, 582), wSegnala, BUTTON_SEGNALA_NOATT, L"Senza allegati");
 	btnSegnalaClose = env->addButton(Scale(340, 556, 450, 582), wSegnala, BUTTON_SEGNALA_CLOSE, L"Chiudi");
-	// In partita e nel replay: bandierina in alto a destra (oltre la barra dei punti vita, che finisce a x 986) che apre un
-	// pannello laterale. Sotto «Abbandona» copriva «Chain: OFF» (segnalazione dell'utente del 2026-12-23).
+	// In partita e nel replay: segnalibro attaccato al bordo destro, a metà altezza (sopra finiscono fasi e orologio del
+	// match, sotto ci sono chat e FPS), che apre un pannello alla sua sinistra. Forma chiesta dall'utente il 2026-12-23:
+	// prima stava sotto «Abbandona» e copriva «Chain: OFF», poi in alto a destra.
 	{
-		constexpr int N = 32; // asta chiara, drappo rosso con la coda a V; texture in memoria come l'icona del profilo
-		auto* img = driver->createImage(irr::video::ECF_A8R8G8B8, irr::core::dimension2du(N, N));
+		// linguetta coi soli angoli sinistri arrotondati e senza bordo a destra, così sembra uscire dal bordo della finestra;
+		// dentro, asta chiara e drappo rosso con la coda a V. Texture in memoria come l'icona del profilo.
+		constexpr int W = 48, H = 128, R = 16;
+		const auto dentro = [&](int x, int y) {
+			if(x < 0 || x >= W || y < 0 || y >= H)
+				return false;
+			const int cy = y < R ? R : (y >= H - R ? H - 1 - R : y);
+			return x >= R || (x - R) * (x - R) + (y - cy) * (y - cy) <= R * R;
+		};
+		auto* img = driver->createImage(irr::video::ECF_A8R8G8B8, irr::core::dimension2du(W, H));
 		img->fill(irr::video::SColor(0, 0, 0, 0));
-		for(int y = 3; y < 30; ++y)
-			for(int x = 6; x < 9; ++x)
+		for(int y = 0; y < H; ++y)
+			for(int x = 0; x < W; ++x) {
+				if(!dentro(x, y))
+					continue;
+				const bool bordo = !dentro(x - 3, y) || !dentro(x, y - 3) || !dentro(x, y + 3);
+				img->setPixel(x, y, bordo ? irr::video::SColor(230, 150, 160, 185) : irr::video::SColor(170 + 70 * x / W, 30, 34, 46));
+			}
+		for(int y = 38; y < 91; ++y)
+			for(int x = 12; x < 17; ++x)
 				img->setPixel(x, y, irr::video::SColor(255, 225, 225, 225));
-		for(int y = 4; y < 19; ++y)
-			for(int x = 9; x < 28 - std::max(0, 6 - std::abs(y - 11)); ++x)
+		for(int y = 40; y < 69; ++y)
+			for(int x = 17; x < 41 - std::max(0, 9 - std::abs(y - 54)); ++x)
 				img->setPixel(x, y, irr::video::SColor(255, 215, 45, 45));
-		auto* tex = driver->addTexture("segnala_bandierina", img);
+		auto* tex = driver->addTexture("segnala_segnalibro", img);
 		img->drop();
-		btnSegnalaDuel = env->addButton(Scale(988, 4, 1020, 36), 0, BUTTON_SEGNALA_DUEL, L"");
+		btnSegnalaDuel = env->addButton(Scale(1000, 288, 1024, 352), 0, BUTTON_SEGNALA_DUEL, L"");
 		btnSegnalaDuel->setImage(tex);
 		btnSegnalaDuel->setScaleImage(true);
 		btnSegnalaDuel->setUseAlphaChannel(true);
-		btnSegnalaDuel->setToolTipText(L"Segnalazioni");
+		btnSegnalaDuel->setDrawBorder(false);
 	}
-	wSegnalaLato = env->addStaticText(L"", Scale(812, 4, 984, 42), true, false, 0, -1, true);
+	wSegnalaLato = env->addStaticText(L"", Scale(824, 301, 996, 339), true, false, 0, -1, true);
 	auto* btnLato = env->addButton(Scale(6, 6, 166, 32), wSegnalaLato, BUTTON_SEGNALA_LATO, L"Segnala un problema");
 	for(irr::gui::IGUIElement* e : std::initializer_list<irr::gui::IGUIElement*>{ btnSegnalaDuel, wSegnalaLato, btnLato })
 		e->setAlignment(irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE, irr::gui::EGUIA_SCALE);

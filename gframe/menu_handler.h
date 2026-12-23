@@ -298,7 +298,7 @@ enum GUI {
 	BUTTON_JUDGE_COPY,
 	// FASE 131b (segnala_problema.cpp): finestra «Segnala un problema»
 	BUTTON_SEGNALA_MENU,
-	BUTTON_SEGNALA_DUEL, // bandierina: apre e chiude il pannello laterale
+	BUTTON_SEGNALA_DUEL, // segnalibro sul bordo destro: apre e chiude il pannello laterale
 	BUTTON_SEGNALA_LATO, // «Segnala un problema» nel pannello laterale
 	BUTTON_SEGNALA_SI,
 	BUTTON_SEGNALA_NO,

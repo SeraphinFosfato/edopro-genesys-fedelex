@@ -87,8 +87,10 @@ std::vector<std::wstring> Wrap(irr::gui::CGUITTFont* f, const std::wstring& text
 const std::vector<std::wstring>& Instructions(bool tournament, bool spectator, bool replay) {
 	static std::vector<std::wstring> v;
 	// Una parola sola che sta nel nome di più carte del replay viene rifiutata (decisione del 2026-11-24): il consiglio lo dice prima.
-	v = { L"Una carta precisa: scrivi il nome intero, come Orcust Harp Horror. Solo «Orcust» vale per più carte e non basta",
-		L"Tutto un archetipo: il nome fra quadre, come [Orcust]",
+	// Il bot toglie la punteggiatura prima di cercare i nomi (names.ts, norm): virgolette e simboli non servono.
+	v = { L"Una carta: il nome intero come lo vedi nel client, senza simboli né virgolette. Es. Orcust Harp Horror",
+		L"Un archetipo intero: il nome fra parentesi quadre. Es. [Orcust]",
+		L"Una parola sola che sta nel nome di più carte (es. Orcust senza quadre) non basta: il judge ti chiede quale",
 		L"I turni come T1, T2… (il contatore è accanto alle fasi)",
 		tournament ? L"In torneo niente consigli: chiedi cosa è successo e perché" : L"Chiedi cosa è successo, perché, o come potevi giocarla meglio",
 		L"3 messaggi per chat, la chat dura un'ora" };
