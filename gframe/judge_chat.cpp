@@ -86,10 +86,11 @@ std::vector<std::wstring> Wrap(irr::gui::CGUITTFont* f, const std::wstring& text
 
 const std::vector<std::wstring>& Instructions(bool tournament, bool spectator, bool replay) {
 	static std::vector<std::wstring> v;
-	v = { L"Carte col nome intero: Orcust Harp Horror",
-		L"Un archetipo fra quadre: [Orcust]",
+	// Una parola sola che sta nel nome di più carte del replay viene rifiutata (decisione del 2026-11-24): il consiglio lo dice prima.
+	v = { L"Una carta precisa: scrivi il nome intero, come Orcust Harp Horror. Solo «Orcust» vale per più carte e non basta",
+		L"Tutto un archetipo: il nome fra quadre, come [Orcust]",
 		L"I turni come T1, T2… (il contatore è accanto alle fasi)",
-		tournament ? L"In torneo niente consigli: chiedi cosa è successo e perché" : L"Chiedi cosa è successo e perché, non cosa conviene fare",
+		tournament ? L"In torneo niente consigli: chiedi cosa è successo e perché" : L"Chiedi cosa è successo, perché, o come potevi giocarla meglio",
 		L"3 messaggi per chat, la chat dura un'ora" };
 	if(spectator)
 		v.push_back(L"Da spettatore l'Oracolo vede solo le carte pubbliche");
