@@ -977,8 +977,14 @@ namespace ygo {
 #endif
 	}
 
+	void SegnalaChiusuraPulita(); // segnala_problema.cpp (FASE 131b), dichiarata anche in game.h
+
 	void Utils::Reboot(bool show_changelog) {
 #if EDOPRO_WINDOWS || EDOPRO_LINUX || EDOPRO_MACOS
+		// Uscita ordinata con exit(0), che salta la fine di edopro_main: il marcatore si scrive qui, prima di
+		// avviare il processo nuovo che lo legge. Senza, ogni aggiornamento chiedeva di segnalare una chiusura
+		// improvvisa. ponytail: se l'avvio sotto fallisce si resta aperti con "si"; un crash dopo non verra' proposto.
+		SegnalaChiusuraPulita();
 		const auto& path = GetExePath();
 #if EDOPRO_WINDOWS
 		STARTUPINFO si{ sizeof(si) };
