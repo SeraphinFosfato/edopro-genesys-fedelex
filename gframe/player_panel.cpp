@@ -270,12 +270,15 @@ void Game::PlayerPanelFrame() {
 	}
 	wBtnPlayer->setVisible(logged && wMainMenu->isVisible());
 	UpdateCloudDeckButtons();
+	SegnalaFrame(logged);
 	if(!gTitleCheckin)
 		return;
 	TitleCheckin::ApiResult result;
 	if(gTitleCheckin->TakeApiResult(result)) {
 		if(result.tag == "deepdeck")
 			FinishDeckFromLink(result);
+		else if(result.tag.compare(0, 8, "segnala_") == 0)
+			OnSegnalaApi(result);
 		else
 			OnPlayerApiResult(result);
 	}

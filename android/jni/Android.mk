@@ -141,6 +141,9 @@ LOCAL_SRC_FILES := $(GFRAME_PATH)/Android/COSAndroidOperator.cpp \
 				   $(GFRAME_PATH)/deep_link.cpp \
 				   $(GFRAME_PATH)/launcher_logic.cpp \
 				   $(GFRAME_PATH)/player_panel.cpp \
+				   $(GFRAME_PATH)/segnala_problema.cpp \
+				   $(GFRAME_PATH)/segnalazione.cpp \
+				   $(GFRAME_PATH)/rilevamento_blocco.cpp \
 				   $(GFRAME_PATH)/replay_oscura.cpp \
 				   $(GFRAME_PATH)/server_tls.cpp \
 				   $(GFRAME_PATH)/sha256.cpp \

@@ -262,7 +262,7 @@ void Game::Initialize() {
 	int mainMenuWidth = std::max(280, static_cast<int>(titleWidth / dpi_scale + 15));
 	mainMenuLeftX = 510 - mainMenuWidth / 2;
 	mainMenuRightX = 510 + mainMenuWidth / 2;
-	wMainMenu = env->addWindow(Scale(mainMenuLeftX, 200, mainMenuRightX, 485), false, EDOPRO_VERSION_STRING);
+	wMainMenu = env->addWindow(Scale(mainMenuLeftX, 200, mainMenuRightX, 520), false, EDOPRO_VERSION_STRING);
 	wMainMenu->getCloseButton()->setVisible(false);
 	//wMainMenu->setVisible(!is_from_discord);
 #define OFFSET(x1, y1, x2, y2) Scale(10, 30 + offset, mainMenuWidth - 10, 60 + offset)
@@ -288,10 +288,14 @@ void Game::Initialize() {
 	// construction), so the very first label is already correct.
 	btnTitleAuth = env->addButton(OFFSET(10, 170, 270, 200), wMainMenu, BUTTON_TITLE_AUTH, L"");
 	offset += 35;
+	// FASE 131b: «Segnala un problema», prima di «Esci»
+	env->addButton(OFFSET(10, 205, 270, 235), wMainMenu, BUTTON_SEGNALA_MENU, L"Segnala un problema");
+	offset += 35;
 	btnModeExit = env->addButton(OFFSET(10, 205, 270, 235), wMainMenu, BUTTON_MODE_EXIT, gDataManager->GetSysString(1210).data());
 	defaultStrings.emplace_back(btnModeExit, 1210);
 	offset += 35;
 #undef OFFSET
+	PopulateSegnalaWindow();
 	// FASE 4f, §12: title credential entry/logout. Deliberately its own small
 	// window, not folded into wOptions — it needs to be reachable both from
 	// the main menu button above and from the startup auto-prompt, and
@@ -3910,6 +3914,7 @@ void Game::CloseDuelWindow() {
 	closeDoneSignal.Set();
 }
 void Game::PopupMessage(epro::wstringview text, epro::wstringview caption) {
+	SegnalaEvento(EventoTipo::Errore, "popup_" + SegnalaHashHex(std::wstring(text)));
 	std::lock_guard<epro::mutex> lock(popupCheck);
 	queued_msg = text.data();
 	queued_caption = caption.data();

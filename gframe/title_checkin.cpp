@@ -248,8 +248,9 @@ bool TitleCheckin::StartApi(const std::string& tag, const std::string& method, c
 			return false;
 		j["credential"] = credential;
 		payload = j.dump();
-		// Ceiling for a base64 replay + deck: the server refuses more.
-		if(payload.size() >= 1024u * 1024u)
+		// Ceiling for a base64 replay + deck: the server refuses more. FASE 131b (D-146): 8 MiB come
+		// CLIENT_REPLAY_MAX_BODY_BYTES del bot, perche' una segnalazione porta log, schermate e replay.
+		if(payload.size() >= 8u * 1024u * 1024u)
 			return false;
 	}
 	{

@@ -35,6 +35,8 @@
 // long-lived object to live in.
 #include "online_gate.h"
 #include "grace_period.h"
+#include "rilevamento_blocco.h"
+#include "segnalazione.h"
 
 struct unzip_payload;
 class CGUISkinSystem;
@@ -75,6 +77,9 @@ namespace irr {
 	}
 }
 namespace ygo {
+// FASE 131b (segnala_problema.cpp): marcatore `chiusura_pulita`, scritto da edopro_main
+void SegnalaAvvioClient();
+void SegnalaChiusuraPulita();
 
 class GitRepo;
 
@@ -786,6 +791,37 @@ public:
 	bool player_profile_requested = false;
 	void QueuePlayerApi(std::string tag, std::string method, std::string path, std::string body = {});
 	void OnPlayerApiResult(const TitleCheckin::ApiResult& result);
+	// FASE 131b (segnala_problema.cpp, D-146): finestra «Segnala un problema». Logica pura in segnalazione.h e rilevamento_blocco.h.
+	irr::gui::IGUIWindow* wSegnala = nullptr;
+	irr::gui::IGUIStaticText *stSegnalaDomanda = nullptr, *stSegnalaCat = nullptr, *stSegnalaAltro = nullptr, *stSegnalaPassi = nullptr, *stSegnalaCorr = nullptr, *stSegnalaElenco = nullptr, *stSegnalaStato = nullptr;
+	irr::gui::IGUIComboBox* cbSegnalaCat = nullptr;
+	irr::gui::IGUIEditBox *ebSegnalaAltro = nullptr, *ebSegnalaPassi = nullptr, *ebSegnalaCorr = nullptr;
+	irr::gui::IGUIButton *btnSegnalaSi = nullptr, *btnSegnalaNo = nullptr, *btnSegnalaNonOra = nullptr, *btnSegnalaSend = nullptr,
+		*btnSegnalaNoAtt = nullptr, *btnSegnalaRetry = nullptr, *btnSegnalaClose = nullptr, *btnSegnalaDuel = nullptr, *btnSegnalaTogli[3] = {};
+	irr::gui::IGUIImage* imgSegnala[3] = {};
+	irr::video::ITexture* texSegnala[3] = {};
+	ygo::RilevamentoBlocco blocco; // solo thread principale: gli altri thread passano da SegnalaEvento()
+	std::vector<std::pair<std::string, std::wstring>> segnala_cat; // codice, testo; l'ultima voce del combo e' sempre «Altro»
+	bool segnala_cat_ok = false, segnala_cat_fail = false, segnala_corretta = false, segnala_invio = false, segnala_torna_menu = false;
+	int segnala_fase = 0; // 0 chiusa, 1 proposta dell'ipotesi, 2 modulo
+	int segnala_cat_sel = -2;
+	ygo::IpotesiBlocco segnala_ip = ygo::IpotesiBlocco::Nessuna;
+	ygo::Segnalazione segnala_dati;
+	bool segnala_avvio_notato = false, segnala_upd_noto = false, segnala_upd_fail = false, segnala_upd_ok = false;
+	epro::mutex segnala_mutex;
+	std::vector<ygo::EventoBlocco> segnala_pending;
+	void PopulateSegnalaWindow();
+	void SegnalaEvento(ygo::EventoTipo tipo, const std::string& nome, const std::string& esito = {}); // qualunque thread
+	void SegnalaFrame(bool logged); // una volta a frame, da PlayerPanelFrame
+	void SegnalaApri(ygo::IpotesiBlocco ip);
+	void SegnalaChiudi();
+	std::string SegnalaNomeSchermata(irr::gui::IGUIElement* win);
+	void SegnalaLayout();
+	void SegnalaRicostruisciAnteprime();
+	bool SegnalaCattura(ygo::IpotesiBlocco ip, long long t_ms);
+	void OnSegnalaButton(int id);
+	void OnSegnalaApi(const TitleCheckin::ApiResult& result);
+	static std::string SegnalaHashHex(const std::wstring& text);
 	void RefreshPublications();
 	struct RepoGui {
 		std::string path;
