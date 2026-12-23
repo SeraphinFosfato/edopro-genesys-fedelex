@@ -6,7 +6,7 @@ name: Release
 # usa il GITHUB_TOKEN automatico. Gli allegati letti dal manifesto firmato e
 # dal launcher vanno invece nelle release, con lo stesso tag, del repo
 # fedelex-aggiornamenti: serve un segreto che scriva in un altro repo (vedi
-# SEGNAPOSTO nel job publish). Niente logica di build qui: i job chiamano
+# AGGIORNAMENTI_TOKEN nel job publish). Niente logica di build qui: i job chiamano
 # tools/release/*.
 #
 # workflow_dispatch (aggiunto, mai eseguito prima di questa sessione:
@@ -520,12 +520,12 @@ jobs:
       # pubblico fedelex-aggiornamenti. Per prima: se fallisce, non esce
       # niente di pubblico. Il GITHUB_TOKEN del workflow NON scrive in un altro
       # repo: serve un segreto dedicato.
-      # SEGNAPOSTO-132a: il nome e il tipo del segreto (deploy key o token con
-      # scope solo su quel repo) NON sono decisi: li sceglie Orcestratore.
-      # Finche' resta questo nome, il passo fallisce e nulla viene pubblicato.
+      # Segreto AGGIORNAMENTI_TOKEN (deciso 2026-12-23): token fine-grained
+      # limitato a fedelex-aggiornamenti, solo Contents read/write, con
+      # scadenza. Se scade o manca, questo passo fallisce e nulla esce.
       - name: Crea la Release del canale degli aggiornamenti
         env:
-          GH_TOKEN: ${{ secrets.SEGNAPOSTO_TOKEN_REPO_AGGIORNAMENTI }}
+          GH_TOKEN: ${{ secrets.AGGIORNAMENTI_TOKEN }}
           TAG: ${{ github.ref_name }}
           REPO_AGGIORNAMENTI: SeraphinFosfato/fedelex-aggiornamenti
         run: |
