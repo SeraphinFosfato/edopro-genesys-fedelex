@@ -10,6 +10,11 @@
 #include <irrlicht.h>
 #include <chrono>
 #ifdef _WIN32
+// Come title_store.cpp e banlist_updater.cpp: senza LEAN_AND_MEAN windows.h tira
+// dentro winsock.h, che poi si scontra con winsock2.h (build Windows rotta dal 2026-11-20).
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 #endif
 #include <sys/stat.h>
