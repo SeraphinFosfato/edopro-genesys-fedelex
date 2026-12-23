@@ -255,15 +255,17 @@ bool Game::SegnalaCattura(IpotesiBlocco ip, long long t_ms) {
 	Schermata s;
 	s.t_ms = t_ms;
 	s.ipotesi = ip;
+	// Il libjpeg di Irrlicht chiama exit() se il file in memoria si riempie: il buffer e' quello del JPEG peggiore
+	// (3 byte per pixel, misura di libjpeg-turbo), il tetto del bot si controlla dopo. Provato il 2026-12-23.
+	std::vector<unsigned char> buf(static_cast<size_t>(out.Width + 15) / 16 * 16 * ((out.Height + 15) / 16 * 16) * 3 + 2048);
 	for(const irr::u32 qualita : { 80u, 60u, 40u }) { // se non entra nel tetto del bot si riprova piu' compressa
-		std::vector<unsigned char> buf(SCHERMATA_MAX_BYTE);
 		auto* wf = filesystem->createMemoryWriteFile(buf.data(), static_cast<irr::s32>(buf.size()), "segnala.jpg", false);
 		if(!wf)
 			break;
 		const bool ok = driver->writeImageToFile(small, wf, qualita);
 		const auto n = static_cast<size_t>(wf->getPos());
 		wf->drop();
-		if(ok && n > 3 && buf[0] == 0xff && buf[1] == 0xd8 && buf[2] == 0xff) {
+		if(ok && n > 3 && n <= SCHERMATA_MAX_BYTE && buf[0] == 0xff && buf[1] == 0xd8 && buf[2] == 0xff) {
 			buf.resize(n);
 			s.jpeg = std::move(buf);
 			break;
