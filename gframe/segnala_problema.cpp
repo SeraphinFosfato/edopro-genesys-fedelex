@@ -246,11 +246,11 @@ bool Game::SegnalaCattura(IpotesiBlocco ip, long long t_ms) {
 	}
 	const float f = std::min(1.0f, static_cast<float>(LATO_MAX) / static_cast<float>(std::max(dim.Width, dim.Height)));
 	const irr::core::dimension2d<irr::u32> out(std::max<irr::u32>(1, static_cast<irr::u32>(dim.Width * f)), std::max<irr::u32>(1, static_cast<irr::u32>(dim.Height * f)));
-	auto* small = driver->createImage(shot->getColorFormat(), out);
-	if(small)
-		shot->copyToScaling(small);
+	auto* ridotta = driver->createImage(shot->getColorFormat(), out);
+	if(ridotta)
+		shot->copyToScaling(ridotta);
 	shot->drop();
-	if(!small)
+	if(!ridotta)
 		return false;
 	Schermata s;
 	s.t_ms = t_ms;
@@ -262,7 +262,7 @@ bool Game::SegnalaCattura(IpotesiBlocco ip, long long t_ms) {
 		auto* wf = filesystem->createMemoryWriteFile(buf.data(), static_cast<irr::s32>(buf.size()), "segnala.jpg", false);
 		if(!wf)
 			break;
-		const bool ok = driver->writeImageToFile(small, wf, qualita);
+		const bool ok = driver->writeImageToFile(ridotta, wf, qualita);
 		const auto n = static_cast<size_t>(wf->getPos());
 		wf->drop();
 		if(ok && n > 3 && n <= SCHERMATA_MAX_BYTE && buf[0] == 0xff && buf[1] == 0xd8 && buf[2] == 0xff) {
@@ -271,7 +271,7 @@ bool Game::SegnalaCattura(IpotesiBlocco ip, long long t_ms) {
 			break;
 		}
 	}
-	small->drop();
+	ridotta->drop();
 	if(s.jpeg.empty())
 		return false;
 	blocco.AggiungiSchermata(std::move(s));
