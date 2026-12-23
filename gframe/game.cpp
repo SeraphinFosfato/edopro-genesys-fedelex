@@ -2317,7 +2317,6 @@ bool Game::MainLoop() {
 	// out of wTitleAuth back to an empty credential would pop the prompt
 	// right back up on the very next frame, since wMainMenu->isVisible()
 	// alone can't distinguish "just returned here" from "never left".
-	bool title_auth_prompted = false;
 	if(!driver->queryFeature(irr::video::EVDF_TEXTURE_NPOT)) {
 		auto SetClamp = [](irr::video::SMaterialLayer layer[irr::video::MATERIAL_MAX_TEXTURES]) {
 			layer[0].TextureWrapU = irr::video::ETC_CLAMP_TO_EDGE;

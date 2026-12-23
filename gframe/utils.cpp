@@ -31,6 +31,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <signal.h> // FASE 133: SIGCHLD prima dell'exec del launcher
 #include <pthread.h>
 #include <limits.h> // PATH_MAX
 using Stat = struct stat;
@@ -906,6 +907,9 @@ namespace ygo {
 #endif
 	}
 
+#if EDOPRO_LINUX
+	static epro::path_string pending_launcher; // FASE 133, vedi StartLauncher()
+#endif
 	// FASE 64 cancello 5: PROGRAM_DIR/<launcher>, PROGRAM_DIR = parent of bin/.
 	// Also used by the restart prompts: the launcher is what installs updates.
 	bool Utils::StartLauncher() {
@@ -943,28 +947,33 @@ namespace ygo {
 	CloseHandle(pi.hProcess);
 	CloseHandle(pi.hThread);
 #else
-	const auto* launcher_cstr = launcher_path.data();
-	// vfork: the child shares our memory until exec/_exit, so a flag set after
-	// a failed execl is visible here (no pipe needed).
-	volatile bool exec_failed = false;
-	auto pid = vfork();
-	if(pid == 0) {
-		execl(launcher_cstr, launcher_cstr, nullptr);
-		exec_failed = true; // execl only returns on failure
-		_exit(EXIT_FAILURE);
-	}
-	if(pid > 0 && exec_failed) {
-		ErrorLog("Il launcher non e' partito (execl fallita: {}).", Utils::ToUTF8IfNeeded(launcher_path));
+	// FASE 133: non piu' un processo figlio. Avviato dal desktop, il client e'
+	// il processo principale di un servizio systemd (COSMIC: Type=exec,
+	// KillMode=control-group): quando esce, systemd uccide tutto il gruppo,
+	// compreso il launcher appena nato — il «Riavvia» che chiudeva e basta.
+	// Qui si prenota; ExecPendingLauncher(), in fondo a real_main a pulizia
+	// finita, rimpiazza questo processo col launcher (stesso PID). Il lucchetto
+	// .edopro_lock e' aperto O_CLOEXEC, quindi l'exec lo rilascia.
+	if(access(launcher_path.data(), X_OK) != 0) {
+		ErrorLog("Il launcher non e' eseguibile ({}).", Utils::ToUTF8IfNeeded(launcher_path));
 		return false;
 	}
-	if(pid < 0) {
-		ErrorLog("Impossibile rilanciare il launcher ({}).", Utils::ToUTF8IfNeeded(launcher_path));
-		return false;
-	}
+	pending_launcher = launcher_path;
 #endif
 	return true;
 #else
 		return false;
+#endif
+	}
+
+	void Utils::ExecPendingLauncher() {
+#if EDOPRO_LINUX
+		if(pending_launcher.empty())
+			return;
+		// real_main ignora SIGCHLD, e una disposizione SIG_IGN sopravvive a exec.
+		signal(SIGCHLD, SIG_DFL);
+		execl(pending_launcher.data(), pending_launcher.data(), nullptr);
+		ErrorLog("Impossibile rilanciare il launcher ({}).", Utils::ToUTF8IfNeeded(pending_launcher));
 #endif
 	}
 
