@@ -467,6 +467,32 @@ std::vector<epro::Address> getLocalIP() {
 	return addresses;
 }
 
+// FASE 131b (D-146): modello e versione di Android per le segnalazioni; campi statici di android.os.Build.
+static std::string BuildStaticString(const char* cls, const char* field) {
+	JniAttacher jni;
+	std::string ret;
+	jclass c = jni.env->FindClass(cls);
+	if(!c)
+		return ret;
+	jfieldID f = jni.env->GetStaticFieldID(c, field, JSTRING);
+	if(f) {
+		jstring v = static_cast<jstring>(jni.env->GetStaticObjectField(c, f));
+		ret = JstringtoCA(jni.env, v);
+		if(v)
+			jni.env->DeleteLocalRef(v);
+	}
+	jni.env->DeleteLocalRef(c);
+	return ret;
+}
+
+std::string getDeviceModel() {
+	return BuildStaticString("android/os/Build", "MODEL");
+}
+
+std::string getAndroidVersion() {
+	return BuildStaticString("android/os/Build$VERSION", "RELEASE");
+}
+
 bool createFolderUri(epro::path_stringview folderUri) {
 	JniAttacher jni;
 	jmethodID contentUriCreateDirectory = jni.env->GetMethodID(nativeActivity, "contentUriCreateDirectory", JPARAMS(JSTRING)JBOOL);

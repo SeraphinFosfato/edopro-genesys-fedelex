@@ -1993,6 +1993,12 @@ bool ClientField::OnCommonEvent(const irr::SEvent& event, bool& stopPropagation)
 			stopPropagation = true;
 			return true;
 		}
+		// FASE 131b: «Segnala un problema» si apre dal menu e dalla partita, e la sua finestra vive in entrambi.
+		if(event.GUIEvent.EventType == irr::gui::EGET_BUTTON_CLICKED && id >= BUTTON_SEGNALA_MENU && id <= BUTTON_SEGNALA_TOGLI2) {
+			mainGame->OnSegnalaButton(id);
+			stopPropagation = true;
+			return true;
+		}
 		if(event.GUIEvent.EventType == irr::gui::EGET_BUTTON_CLICKED && (id == BUTTON_YES || id == BUTTON_NO) && DuelClient::ForfeitPromptOpen()) {
 			DuelClient::AnswerForfeitPrompt(id == BUTTON_YES);
 			stopPropagation = true;

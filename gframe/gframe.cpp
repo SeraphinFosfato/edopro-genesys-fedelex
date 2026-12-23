@@ -240,6 +240,7 @@ int edopro_main(const args_t& args) {
 	});
 #endif
 	srand(static_cast<uint32_t>(time(nullptr)));
+	ygo::SegnalaAvvioClient();
 	std::unique_ptr<JWrapper> joystick{ nullptr };
 	bool firstlaunch = true;
 	bool reset = false;
@@ -279,5 +280,6 @@ int edopro_main(const args_t& args) {
 			env->clear();
 		}
 	} while(reset);
+	ygo::SegnalaChiusuraPulita();
 	return EXIT_SUCCESS;
 }

@@ -1219,6 +1219,7 @@ void Game::DrawBackImage(irr::video::ITexture* texture, bool resized) {
 		driver->draw2DImage(texture, dest_size, bg_size);
 }
 void Game::ShowElement(irr::gui::IGUIElement * win, int autoframe) {
+	SegnalaEvento(EventoTipo::Schermata, SegnalaNomeSchermata(win));
 	FadingUnit fu;
 	fu.fadingSize = win->getRelativePosition();
 	fu.wasEnabled = win->isEnabled();

@@ -113,7 +113,7 @@ public:
 	// corpo JSON come "credential" (stessa forma di /v1/decklist e
 	// /v1/client/decks). Non la si scrive mai nei log. `tag` torna uguale nel
 	// risultato e dice al chiamante a cosa rispondeva. false = non partita
-	// (credenziale assente, richiesta gia' in corso, corpo oltre 1 MiB).
+	// (credenziale assente, richiesta gia' in corso, corpo da 8 MiB in su).
 	struct ApiResult {
 		std::string tag;
 		bool transport_ok = false;

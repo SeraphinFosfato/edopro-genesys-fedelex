@@ -53,6 +53,11 @@ int openFdFromUri(epro::path_stringview fileUri, epro::path_stringview mode);
 
 std::vector<epro::path_string> listFilesInFolder(epro::path_stringview folderUri);
 
+// FASE 131b: Build.MODEL e Build.VERSION.RELEASE (JNI)
+std::string getDeviceModel();
+
+std::string getAndroidVersion();
+
 static inline bool pathIsUri(epro::path_stringview path) {
 	return starts_with(path, EPRO_TEXT("content://"));
 }
