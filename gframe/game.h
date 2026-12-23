@@ -806,6 +806,7 @@ public:
 	int segnala_fase = 0; // 0 chiusa, 1 proposta dell'ipotesi, 2 modulo
 	int segnala_cat_sel = -2;
 	ygo::IpotesiBlocco segnala_ip = ygo::IpotesiBlocco::Nessuna;
+	ygo::IpotesiBlocco segnala_ip_attesa = ygo::IpotesiBlocco::Nessuna; // scattata durante una partita: si propone alla fine
 	ygo::Segnalazione segnala_dati;
 	bool segnala_avvio_notato = false, segnala_upd_noto = false, segnala_upd_fail = false, segnala_upd_ok = false;
 	epro::mutex segnala_mutex;

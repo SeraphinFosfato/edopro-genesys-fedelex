@@ -340,6 +340,7 @@ void Game::SegnalaApri(IpotesiBlocco ip) {
 void Game::SegnalaChiudi() {
 	// chiudere o rifiutare senza inviare cancella le schermate (D-146, condizione di Legale)
 	blocco.RifiutaProposta();
+	segnala_ip_attesa = IpotesiBlocco::Nessuna; // chi ha appena chiuso la finestra non la rivede subito
 	segnala_dati = Segnalazione{};
 	SegnalaRicostruisciAnteprime();
 	segnala_fase = 0;
@@ -381,8 +382,13 @@ void Game::SegnalaFrame(bool logged) {
 			continue;
 		if(ip != IpotesiBlocco::AvvioInterrotto) // all'avvio non c'e' ancora niente da vedere
 			SegnalaCattura(ip, e.t_ms);
-		if(logged && segnala_fase == 0)
-			SegnalaApri(ip);
+		segnala_ip_attesa = ip;
+	}
+	// La proposta non si apre in mezzo al campo: aspetta la fine della partita (o del replay) e il login.
+	if(segnala_ip_attesa != IpotesiBlocco::Nessuna && logged && segnala_fase == 0 && !dInfo.isInDuel) {
+		const auto ip = segnala_ip_attesa;
+		segnala_ip_attesa = IpotesiBlocco::Nessuna;
+		SegnalaApri(ip);
 	}
 	btnSegnalaDuel->setVisible(logged && (dInfo.isInDuel || dInfo.isReplay) && !dInfo.isSingleMode && segnala_fase == 0);
 	if(segnala_fase == 2 && cbSegnalaCat->getSelected() != segnala_cat_sel) {
