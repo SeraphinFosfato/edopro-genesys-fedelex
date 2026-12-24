@@ -88,7 +88,7 @@ const std::vector<std::wstring>& Instructions(bool tournament, bool spectator, b
 	static std::vector<std::wstring> v;
 	// Una parola sola che sta nel nome di più carte del replay viene rifiutata (decisione del 2026-11-24): il consiglio lo dice prima.
 	// Il bot toglie la punteggiatura prima di cercare i nomi (names.ts, norm): virgolette e simboli non servono.
-	v = { L"Una carta: il nome intero come lo vedi nel client, senza simboli né virgolette. Es. Orcust Harp Horror",
+	v = { L"Una carta: il nome intero, in inglese come lo vedi nel client o in italiano, senza simboli né virgolette. Es. Orcust Harp Horror, Mago Nero",
 		L"Un archetipo intero: il nome fra parentesi quadre. Es. [Orcust]",
 		L"Una parola sola che sta nel nome di più carte (es. Orcust senza quadre) non basta: il judge ti chiede quale",
 		L"I turni come T1, T2… (il contatore è accanto alle fasi)",
