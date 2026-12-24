@@ -28,6 +28,7 @@ const char* IpotesiCodice(IpotesiBlocco i) {
 	case IpotesiBlocco::AzioneRipetuta: return "azione_ripetuta";
 	case IpotesiBlocco::GiroAVuoto: return "giro_a_vuoto";
 	case IpotesiBlocco::AvvioInterrotto: return "avvio_interrotto";
+	case IpotesiBlocco::TastoRipetuto: return "tasto_ripetuto";
 	default: return "";
 	}
 }
@@ -48,6 +49,7 @@ const wchar_t* IpotesiDomanda(IpotesiBlocco i) {
 	case IpotesiBlocco::AzioneRipetuta: return L"Sembra che la stessa operazione continui a dare errore. È così?";
 	case IpotesiBlocco::GiroAVuoto: return L"Sembra che il client torni di continuo alla stessa schermata. È così?";
 	case IpotesiBlocco::AvvioInterrotto: return L"L'ultima volta il client si è chiuso all'improvviso. Vuoi segnalarlo?";
+	case IpotesiBlocco::TastoRipetuto: return L"Sembra che un tasto non risponda: l'hai premuto più volte di fila. È così?";
 	default: return L"";
 	}
 }
@@ -87,6 +89,15 @@ IpotesiBlocco RilevamentoBlocco::Registra(EventoBlocco ev) {
 				++n;
 		if(n >= ERRORE_VOLTE)
 			hit = IpotesiBlocco::AzioneRipetuta;
+		break;
+	}
+	case EventoTipo::Azione: {
+		// lo stesso tasto di fila: qualunque altro evento in mezzo (una schermata, un errore) vuol dire che il tasto ha risposto
+		int run = 0;
+		for(auto it = eventi_.rbegin(); it != eventi_.rend() && it->tipo == EventoTipo::Azione && it->nome == ev.nome && ev.t_ms - it->t_ms <= TASTO_FINESTRA_MS; ++it)
+			++run;
+		if(run >= TASTO_VOLTE)
+			hit = IpotesiBlocco::TastoRipetuto;
 		break;
 	}
 	case EventoTipo::Schermata: {

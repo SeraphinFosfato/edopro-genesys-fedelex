@@ -67,6 +67,25 @@ int RunRilevamentoBloccoTests() {
 			l3 = w.Registra(Ev(i * 5, T::Schermata, tre[i]));
 		check(l3 == I::Nessuna, "giro: tre schermate diverse non sono un giro");
 	}
+	{ // tasto_ripetuto: lo stesso tasto 5 volte in 10 s, niente in mezzo
+		RilevamentoBlocco r;
+		for(int i = 0; i < 4; ++i)
+			check(r.Registra(Ev(i, T::Azione, "tasto_7")) == I::Nessuna, "tasto: sotto soglia");
+		check(r.Registra(Ev(4, T::Azione, "tasto_7")) == I::TastoRipetuto, "tasto: 5 volte di fila in 10 s");
+		RilevamentoBlocco q;
+		for(int i = 0; i < 4; ++i)
+			q.Registra(Ev(i, T::Azione, "tasto_7"));
+		q.Registra(Ev(4, T::Schermata, "lan"));
+		check(q.Registra(Ev(5, T::Azione, "tasto_7")) == I::Nessuna, "tasto: una schermata in mezzo vuol dire che ha risposto");
+		RilevamentoBlocco w;
+		for(int i = 0; i < 4; ++i)
+			w.Registra(Ev(i * 3, T::Azione, "tasto_7"));
+		check(w.Registra(Ev(12, T::Azione, "tasto_7")) == I::Nessuna, "tasto: piu' lento di 10 s per cinque clic");
+		RilevamentoBlocco z;
+		for(int i = 0; i < 4; ++i)
+			z.Registra(Ev(i, T::Azione, i % 2 ? "tasto_7" : "tasto_8"));
+		check(z.Registra(Ev(4, T::Azione, "tasto_7")) == I::Nessuna, "tasto: tasti diversi non si sommano");
+	}
 	{ // avvio_interrotto
 		RilevamentoBlocco r;
 		check(r.Registra(Ev(0, T::Avvio, "avvio_pulito")) == I::Nessuna, "avvio pulito: niente");

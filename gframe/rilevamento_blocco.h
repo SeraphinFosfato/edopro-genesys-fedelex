@@ -21,7 +21,7 @@ struct EventoBlocco {
 	std::string esito; // facoltativo, stesso alfabeto del nome
 };
 
-enum class IpotesiBlocco { Nessuna, AggiornamentoFallito, AzioneRipetuta, GiroAVuoto, AvvioInterrotto };
+enum class IpotesiBlocco { Nessuna, AggiornamentoFallito, AzioneRipetuta, GiroAVuoto, AvvioInterrotto, TastoRipetuto };
 
 const char* IpotesiCodice(IpotesiBlocco i); // il codice che parte nel corpo ("aggiornamento_fallito", ...)
 const char* EventoTipoNome(EventoTipo t);
@@ -44,6 +44,9 @@ public:
 	static constexpr long long ERRORE_FINESTRA_MS = 5 * 60 * 1000;
 	static constexpr int GIRO_VOLTE = 4;
 	static constexpr long long GIRO_FINESTRA_MS = 60 * 1000;
+	// stesso tasto di fila senza che si apra niente: valori iniziali scelti il 2026-12-24, da tarare come gli altri
+	static constexpr int TASTO_VOLTE = 5;
+	static constexpr long long TASTO_FINESTRA_MS = 10 * 1000;
 	static constexpr size_t SCHERMATE_MAX = 3;
 
 	// Registra l'evento. Se fa scattare un'ipotesi non ancora proposta in questa sessione la ritorna
@@ -62,7 +65,7 @@ public:
 private:
 	std::deque<EventoBlocco> eventi_;
 	std::vector<Schermata> schermate_;
-	bool proposta_[5] = {};
+	bool proposta_[6] = {};
 };
 
 // Nome sicuro per un evento: minuscole, cifre, '_' ; al massimo 40 caratteri. Altro -> "altro".

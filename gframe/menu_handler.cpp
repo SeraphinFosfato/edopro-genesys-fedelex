@@ -149,6 +149,9 @@ bool MenuHandler::OnEvent(const irr::SEvent& event) {
 			break;
 		}
 		case irr::gui::EGET_BUTTON_CLICKED: {
+			// rilevamento del blocco: i tasti dei menu; non quelli di partita e replay (isInDuel) ne' quelli della segnalazione stessa
+			if(!mainGame->dInfo.isInDuel && (id < BUTTON_SEGNALA_MENU || id > BUTTON_SEGNALA_TOGLI2))
+				mainGame->SegnalaEvento(EventoTipo::Azione, "tasto_" + std::to_string(id));
 			switch(id) {
 			case BUTTON_MODE_EXIT: {
 				mainGame->quit_requested = true;
