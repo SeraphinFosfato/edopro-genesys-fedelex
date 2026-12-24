@@ -86,14 +86,12 @@ std::vector<std::wstring> Wrap(irr::gui::CGUITTFont* f, const std::wstring& text
 
 const std::vector<std::wstring>& Instructions(bool tournament, bool spectator, bool replay) {
 	static std::vector<std::wstring> v;
-	// Una parola sola che sta nel nome di più carte del replay viene rifiutata (decisione del 2026-11-24): il consiglio lo dice prima.
-	// Il bot toglie la punteggiatura prima di cercare i nomi (names.ts, norm): virgolette e simboli non servono.
-	v = { L"Una carta: il nome intero, in inglese come lo vedi nel client o in italiano, senza simboli né virgolette. Es. Orcust Harp Horror, Mago Nero",
-		L"Un archetipo intero: il nome fra parentesi quadre. Es. [Orcust]",
-		L"Una parola sola che sta nel nome di più carte (es. Orcust senza quadre) non basta: il judge ti chiede quale",
-		L"I turni come T1, T2… (il contatore è accanto alle fasi)",
-		tournament ? L"In torneo niente consigli: chiedi cosa è successo e perché" : L"Chiedi cosa è successo, perché, o come potevi giocarla meglio",
-		L"3 messaggi per chat, la chat dura un'ora" };
+	// Il riquadro deve stare nel frame senza scorrere (2026-12-24): i messaggi rimasti li dice la riga sopra il campo, l'ora il conto alla
+	// rovescia, e la parola ambigua la segnala il bot quando capita. Il bot toglie la punteggiatura (names.ts, norm): niente simboli.
+	v = { L"Carte: il nome intero, in inglese o in italiano, senza simboli. Es. Mago Nero",
+		L"Archetipi fra quadre: [Orcust]",
+		L"Turni: T1, T2… (il contatore è accanto alle fasi)",
+		tournament ? L"In torneo niente consigli: chiedi cosa è successo e perché" : L"Chiedi cosa è successo, perché, o come giocarla meglio" };
 	if(spectator)
 		v.push_back(L"Da spettatore l'Oracolo vede solo le carte pubbliche");
 	if(replay)
@@ -203,10 +201,12 @@ public:
 		// ---- dispone i figli ----
 		const auto rel = [&](const irr::core::recti& r) { return irr::core::recti(r.UpperLeftCorner - abs.UpperLeftCorner, r.LowerRightCorner - abs.UpperLeftCorner); };
 		const int sendW = g.Scale(46);
+		// prima dell'istantanea si manda solo con «Prendi l'istantanea e chiedi»: due tasti per la stessa cosa confondevano (2026-12-24)
+		const bool sendShown = showField && scene != JudgeScene::Vuota;
 		g.ebJudgeQuestion->setVisible(showField);
-		g.btnJudgeSend->setVisible(showField);
+		g.btnJudgeSend->setVisible(sendShown);
 		if(showField) {
-			g.ebJudgeQuestion->setRelativePosition(rel(irr::core::recti(fieldR.UpperLeftCorner.X, fieldR.UpperLeftCorner.Y, fieldR.LowerRightCorner.X - sendW - gap, fieldR.LowerRightCorner.Y)));
+			g.ebJudgeQuestion->setRelativePosition(rel(irr::core::recti(fieldR.UpperLeftCorner.X, fieldR.UpperLeftCorner.Y, fieldR.LowerRightCorner.X - (sendShown ? sendW + gap : 0), fieldR.LowerRightCorner.Y)));
 			g.btnJudgeSend->setRelativePosition(rel(irr::core::recti(fieldR.LowerRightCorner.X - sendW, fieldR.UpperLeftCorner.Y, fieldR.LowerRightCorner.X, fieldR.LowerRightCorner.Y)));
 			g.btnJudgeSend->setEnabled(!jc.waiting);
 		}
@@ -364,6 +364,9 @@ public:
 		if(!noteText.empty())
 			box(noteR, noteLines, noteBad);
 		if(showField) {
+			const auto left = jc.messages_left == 1 ? std::wstring(L"Chat: 1 messaggio rimasto") : epro::format(L"Chat: {} messaggi rimasti", jc.messages_left);
+			if(jc.messages_left > 0)
+				font->drawustring(left, counterR, C_DIM, false, true, &clip);
 			const auto c = JudgeCounterFor(g.ebJudgeQuestion->getText());
 			if(!c.text.empty()) {
 				const int tw = font->getDimension(c.text.data()).Width;
@@ -480,15 +483,14 @@ void Game::OnJudgeReport(size_t i) {
 }
 
 void Game::OnJudgeChatButton(int id) {
-	switch(id) {
-	case BUTTON_JUDGE_SNAP: {
+	const auto snap = [&]() {
 		std::string replay;
 		if(!CollectJudgeReplay(replay)) {
 			jc.has_err = true;
 			jc.err = JudgeErrorInfo{};
 			jc.err.text = L"Non riesco a leggere lo stato della partita: riprova fra un momento.";
 			JudgeMoment("errore", 0.2f);
-			break;
+			return false;
 		}
 		jc.snapshot_b64 = base64_encode<std::string>(replay);
 		jc.head = JudgeHeadText(dInfo.turn, dInfo.hud_phase, dInfo.isReplay);
@@ -496,6 +498,13 @@ void Game::OnJudgeChatButton(int id) {
 		jc.has_err = false;
 		env->setFocus(ebJudgeQuestion);
 		JudgeMoment("snapshot");
+		return true;
+	};
+	switch(id) {
+	case BUTTON_JUDGE_SNAP: {
+		// «Prendi l'istantanea e chiedi»: con la domanda gia' scritta la manda subito, a campo vuoto prende solo l'istantanea
+		if(snap() && ebJudgeQuestion->getText()[0] != 0)
+			OnJudgeChatButton(BUTTON_JUDGE_SEND);
 		break;
 	}
 	case BUTTON_JUDGE_RETRY:
@@ -512,9 +521,7 @@ void Game::OnJudgeChatButton(int id) {
 		}
 		nlohmann::json body{ { "question", Utils::ToUTF8IfNeeded(wq) } };
 		if(jc.root.empty()) {
-			if(!jc.snapshot)
-				OnJudgeChatButton(BUTTON_JUDGE_SNAP);
-			if(!jc.snapshot)
+			if(!jc.snapshot && !snap())
 				break;
 			body["yrpx"] = jc.snapshot_b64;
 			body["tournamentDuel"] = dInfo.isTournamentRoom;

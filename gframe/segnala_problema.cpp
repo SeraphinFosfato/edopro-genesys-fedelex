@@ -15,6 +15,7 @@
 #include "fmt.h"
 #include "game.h"
 #include "game_config.h"
+#include "logging.h"
 #include "menu_handler.h"
 #include "replay.h"
 #include "replay_mode.h"
@@ -97,6 +98,8 @@ void ScriviMarcatore(const char* valore) {
 }
 
 void SegnalaAvvioClient() {
+	// una riga per avvio: le righe d'errore allegate a una segnalazione dicono da quale build vengono
+	ErrorLog(epro::format("Avvio del client: build {} (EDOPro {}.{}.{}, {})", update::CLIENT_UPDATE_VERSION, EDOPRO_VERSION_MAJOR, EDOPRO_VERSION_MINOR, EDOPRO_VERSION_PATCH, Piattaforma()));
 #if !EDOPRO_ANDROID
 	std::string prev;
 	LeggiFile(EPRO_TEXT("chiusura_pulita"), prev);

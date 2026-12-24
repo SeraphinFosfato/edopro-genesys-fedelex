@@ -251,7 +251,9 @@ void Game::Initialize() {
 	wVersion->setDraggable(false);
 	wVersion->setDrawTitlebar(false);
 	wVersion->setDrawBackground(false);
-	stVersion = env->addStaticText(EDOPRO_VERSION_STRING, Scale(10, 10, 290, 35), false, false, wVersion);
+	// il numero di build Fedelex accanto a quello di EDOPro: e' il primo dato che serve per capire un problema (2026-12-24)
+	const auto versione = epro::format(L"{} · build {}", EDOPRO_VERSION_STRING, ygo::update::CLIENT_UPDATE_VERSION);
+	stVersion = env->addStaticText(versione.data(), Scale(10, 10, 290, 35), false, false, wVersion);
 	int titleWidth = stVersion->getTextWidth();
 	stVersion->setRelativePosition(irr::core::recti(Scale(10), Scale(10), titleWidth + Scale(10), Scale(35)));
 	stCoreVersion = env->addStaticText(L"", Scale(10, 40, 500, 65), false, false, wVersion);
@@ -266,7 +268,7 @@ void Game::Initialize() {
 	int mainMenuWidth = std::max(280, static_cast<int>(titleWidth / dpi_scale + 15));
 	mainMenuLeftX = 510 - mainMenuWidth / 2;
 	mainMenuRightX = 510 + mainMenuWidth / 2;
-	wMainMenu = env->addWindow(Scale(mainMenuLeftX, 200, mainMenuRightX, MAIN_MENU_BOTTOM), false, EDOPRO_VERSION_STRING);
+	wMainMenu = env->addWindow(Scale(mainMenuLeftX, 200, mainMenuRightX, MAIN_MENU_BOTTOM), false, versione.data());
 	wMainMenu->getCloseButton()->setVisible(false);
 	//wMainMenu->setVisible(!is_from_discord);
 #define OFFSET(x1, y1, x2, y2) Scale(10, 30 + offset, mainMenuWidth - 10, 60 + offset)
