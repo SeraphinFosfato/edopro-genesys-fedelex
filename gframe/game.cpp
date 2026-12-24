@@ -251,11 +251,14 @@ void Game::Initialize() {
 	wVersion->setDraggable(false);
 	wVersion->setDrawTitlebar(false);
 	wVersion->setDrawBackground(false);
-	// il numero di build Fedelex accanto a quello di EDOPro: e' il primo dato che serve per capire un problema (2026-12-24)
-	const auto versione = epro::format(L"{} · build {}", EDOPRO_VERSION_STRING, ygo::update::CLIENT_UPDATE_VERSION);
+	// release e build Fedelex: titolo corto per il menu principale, accanto alla versione di EDOPro nella finestra della versione (2026-12-24)
+	const auto versione = epro::format(L"Fedelex " CLIENT_RELEASE_TAG L" · build {}", ygo::update::CLIENT_UPDATE_VERSION);
 	stVersion = env->addStaticText(versione.data(), Scale(10, 10, 290, 35), false, false, wVersion);
+	// la larghezza del menu principale si ricava dal titolo corto, cosi' non si allarga col testo lungo di stVersion
 	int titleWidth = stVersion->getTextWidth();
-	stVersion->setRelativePosition(irr::core::recti(Scale(10), Scale(10), titleWidth + Scale(10), Scale(35)));
+	const auto versioneLunga = epro::format(L"{} · {}", EDOPRO_VERSION_STRING, versione);
+	stVersion->setText(versioneLunga.data());
+	stVersion->setRelativePosition(irr::core::recti(Scale(10), Scale(10), stVersion->getTextWidth() + Scale(10), Scale(35)));
 	stCoreVersion = env->addStaticText(L"", Scale(10, 40, 500, 65), false, false, wVersion);
 	stExpectedCoreVersion = env->addStaticText(
 		GetLocalizedExpectedCore().data(),

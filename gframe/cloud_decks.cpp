@@ -51,4 +51,38 @@ std::string CloudDeckSlotName(const std::string& deck_name) {
 	return deck_name;
 }
 
+std::vector<CloudLogoutPlan> PlanCloudLogout(const std::vector<CloudLocalDeck>& local, const std::vector<CloudRemoteDeck>& remote) {
+	std::vector<CloudLogoutPlan> plan(local.size());
+	bool used[11] = {};
+	for(const auto& r : remote)
+		if(r.slot >= 1 && r.slot <= 10)
+			used[r.slot] = true;
+	std::vector<size_t> orphans;
+	for(size_t i = 0; i < local.size(); ++i) {
+		const auto name = CloudDeckSlotName(local[i].stem);
+		const CloudRemoteDeck* found = nullptr;
+		for(const auto& r : remote)
+			if(r.name == name) {
+				found = &r;
+				break;
+			}
+		if(!found)
+			orphans.push_back(i);
+		else if(found->ydk != local[i].content) {
+			plan[i].modified = true;
+			plan[i].slot = found->slot;
+		}
+	}
+	for(const auto i : orphans) {
+		plan[i].modified = true;
+		for(int s = 1; s <= 10; ++s)
+			if(!used[s]) {
+				used[s] = true;
+				plan[i].slot = s;
+				break;
+			}
+	}
+	return plan;
+}
+
 }

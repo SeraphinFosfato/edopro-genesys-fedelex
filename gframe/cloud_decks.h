@@ -5,6 +5,7 @@
 // prova da sola (tests/cloud_decks_tests.cpp). Forma: design/bot-telegram/cloud-mazzi.md.
 
 #include <string>
+#include <vector>
 
 namespace ygo {
 
@@ -31,6 +32,16 @@ std::string CloudDeckFileName(const std::string& slot);
 
 // Nome dello slot per un mazzo locale: toglie il prefisso "[Cloud] " se c'e', altrimenti invariato.
 std::string CloudDeckSlotName(const std::string& deck_name);
+
+// Logout: cosa fare di ogni mazzo "[Cloud]" locale.
+struct CloudLocalDeck { std::string stem, content; }; // stem = nome file senza .ydk
+struct CloudRemoteDeck { int slot; std::string name, ydk; };
+struct CloudLogoutPlan {
+	bool modified = false; // contenuto diverso dal cloud, oppure slot cancellato
+	int slot = 0;          // destinazione se modified: stesso nome, altrimenti primo libero; 0 = nessuno libero
+};
+// Un risultato per ogni mazzo locale, nello stesso ordine. Gli slot sono 1..10.
+std::vector<CloudLogoutPlan> PlanCloudLogout(const std::vector<CloudLocalDeck>& local, const std::vector<CloudRemoteDeck>& remote);
 
 }
 

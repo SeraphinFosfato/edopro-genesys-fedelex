@@ -110,7 +110,7 @@ JudgeErrorInfo JudgeErrorFor(const std::string& code, const std::string& bot_mes
 		e.intensity = 0.4f;
 	} else if(code == "ambiguo") {
 		e.kind = JudgeErrorInfo::Ambiguo;
-		e.text = (bot.empty() ? L"Il nome può essere più di una carta: scrivi il nome intero." : bot) + L" Il messaggio non è stato conteggiato.";
+		e.text = (bot.empty() ? L"Il nome può essere più di una carta: scrivi fra $ il nome intero." : bot) + L" Il messaggio non è stato conteggiato.";
 		e.not_counted = true;
 		e.intensity = 0.2f;
 	} else if(code == "domanda_non_valida") {

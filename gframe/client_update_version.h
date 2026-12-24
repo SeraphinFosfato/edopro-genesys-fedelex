@@ -34,6 +34,9 @@ namespace ygo::update {
 // a way to shut out builds that cannot hear it.
 inline constexpr int CLIENT_UPDATE_VERSION = 41;
 
+// Nome della release (tag) mostrato all'utente: lo riscrive rilascia.py insieme al numero di build; macro per poterla concatenare in L"" CLIENT_RELEASE_TAG.
+#define CLIENT_RELEASE_TAG "v0.10.4-alpha"
+
 }
 
 #endif //CLIENT_UPDATE_VERSION_H

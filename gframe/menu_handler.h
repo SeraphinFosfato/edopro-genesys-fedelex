@@ -290,6 +290,10 @@ enum GUI {
 	BUTTON_CLOUDDECK_SYNC,
 	BUTTON_CLOUDDECK_CLOSE,
 	CHECKBOX_CLOUDDECK_ONSTART,
+	// logout con mazzi [Cloud] locali (player_panel.cpp)
+	BUTTON_LOGOUT_1,
+	BUTTON_LOGOUT_2,
+	BUTTON_LOGOUT_3,
 	// FASE 124d (judge_chat.cpp): scheda Judge Chat
 	BUTTON_JUDGE_SNAP,
 	BUTTON_JUDGE_SEND,

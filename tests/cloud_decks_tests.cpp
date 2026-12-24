@@ -39,6 +39,22 @@ int RunCloudDecksTests() {
 	check(CloudDeckSlotName("[Cloud] Mio mazzo") == "Mio mazzo", "file -> slot");
 	check(CloudDeckSlotName("Altro") == "Altro" && CloudDeckSlotName("[Cloud]x") == "[Cloud]x", "senza prefisso: invariato");
 	check(CloudDeckSlotName(CloudDeckFileName("a b")) == "a b", "andata e ritorno");
+	{
+		const std::vector<CloudRemoteDeck> remote = { { 1, "A", "x" }, { 2, "B", "y" } };
+		auto p = PlanCloudLogout({ { "[Cloud] A", "x" } }, remote);
+		check(p.size() == 1 && !p[0].modified, "logout: identico = non modificato");
+		p = PlanCloudLogout({ { "[Cloud] B", "z" } }, remote);
+		check(p[0].modified && p[0].slot == 2, "logout: modificato, stesso slot");
+		p = PlanCloudLogout({ { "[Cloud] Gone", "z" } }, remote);
+		check(p[0].modified && p[0].slot == 3, "logout: slot cancellato, primo libero");
+		p = PlanCloudLogout({ { "[Cloud] G1", "1" }, { "[Cloud] G2", "2" } }, remote);
+		check(p[0].slot == 3 && p[1].slot == 4, "logout: due orfani, slot liberi diversi");
+		std::vector<CloudRemoteDeck> full;
+		for(int i = 1; i <= 10; ++i)
+			full.push_back({ i, "N" + std::to_string(i), "" });
+		p = PlanCloudLogout({ { "[Cloud] Nuovo", "1" } }, full);
+		check(p[0].modified && p[0].slot == 0, "logout: nessuno slot libero = 0");
+	}
 	std::printf("cloud_decks_tests: %d failures\n", failures);
 	return failures;
 }

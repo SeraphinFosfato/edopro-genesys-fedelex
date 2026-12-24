@@ -167,41 +167,7 @@ bool MenuHandler::OnEvent(const irr::SEvent& event) {
 					mainGame->HideElement(mainGame->wMainMenu);
 					mainGame->ShowElement(mainGame->wTitleAuth);
 				} else {
-					// Logout is instant, no confirmation window: symmetric
-					// with how casually a credential is entered — nothing
-					// destructive happens on this client's side beyond the
-					// D104 binding, which ClearForLogout() resets right
-					// here.
-					//
-					// FASE 27.2-bis: le due righe sotto il clear non sono
-					// rifinitura. Prima il logout cancellava davvero ma non
-					// diceva niente (solo l'etichetta che passava a Login) e
-					// **non svuotava la casella**: riaprendo Login ci si
-					// ritrovava dentro la chiave vecchia — cioe' proprio
-					// quella sbagliata — pronta da risalvare. E' la cosa che
-					// il 2026-09-25 ha fatto sembrare il logout rotto, e che
-					// smentiva il commento che stava qui ("can always log
-					// back in immediately"): vero sul modello, falso sullo
-					// schermo, perche' il campo ripopolato rimandava dritto
-					// all'errore.
-					gGameConfig->titleCredential.clear();
-					mainGame->SaveConfig();
-					if(gTitleStore)
-						gTitleStore->ClearForLogout();
-					mainGame->UpdateTitleAuthButton();
-					mainGame->ClearPlayerProfile();
-					mainGame->ebTitleCredential->setText(L"");
-					// FASE 133: niente piu' wMessage qui. Il giro dopo, il prompt
-					// automatico di MainLoop (chiave vuota + menu visibile) apriva
-					// wTitleAuth SOPRA il messaggio ancora aperto, e finche' wMessage
-					// e' visibile OnEvent scarta ogni clic tranne il suo OK: Salva
-					// non faceva niente. Si va dritti alla finestra della chiave e la
-					// frase sta dentro di lei.
-					mainGame->stTitleAuthStatus->setText(L"Disconnesso: la chiave è stata cancellata da questo client.\n"
-														 L"La point list personalizzata resta caricata fino alla chiusura del gioco.");
-					mainGame->title_auth_prompted = true;
-					mainGame->HideElement(mainGame->wMainMenu);
-					mainGame->ShowElement(mainGame->wTitleAuth);
+					mainGame->StartLogout(); // i mazzi [Cloud] locali si guardano prima: FinishLogout fa il resto
 				}
 				break;
 			}
@@ -248,7 +214,10 @@ bool MenuHandler::OnEvent(const irr::SEvent& event) {
 			case BUTTON_CLOUDDECK_PUT:
 			case BUTTON_CLOUDDECK_DELETE:
 			case BUTTON_CLOUDDECK_SYNC:
-			case BUTTON_CLOUDDECK_CLOSE: {
+			case BUTTON_CLOUDDECK_CLOSE:
+			case BUTTON_LOGOUT_1:
+			case BUTTON_LOGOUT_2:
+			case BUTTON_LOGOUT_3: {
 				mainGame->OnPlayerPanelButton(id);
 				break;
 			}

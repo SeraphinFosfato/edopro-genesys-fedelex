@@ -42,6 +42,7 @@
 #include "menu_handler.h"
 #include "replay.h"
 #include "title_checkin.h"
+#include "title_store.h"
 #include "utils.h"
 
 namespace ygo {
@@ -59,6 +60,10 @@ long long JNum(const nlohmann::json& j, const char* key) {
 }
 std::wstring W(const std::string& s) {
 	return Utils::ToUnicodeIfNeeded(s);
+}
+
+std::wstring LogoutAccount(const std::string& nick) {
+	return nick.empty() ? L"questo account" : W(nick);
 }
 
 // Contratto: il client mostra `messaggio` solo per limite_totale e
@@ -218,6 +223,14 @@ void Game::BuildPlayerPanel() {
 	stCloudDeckStatus = env->addStaticText(L"", Scale(20, 362, 420, 430), false, true, wCloudDecks);
 	env->addButton(Scale(150, 438, 290, 462), wCloudDecks, BUTTON_CLOUDDECK_CLOSE, L"Chiudi");
 
+	wLogout = env->addWindow(Scale(300, 120, 740, 400), false, L"Esci dall'account");
+	wLogout->getCloseButton()->setVisible(false);
+	wLogout->setVisible(false);
+	stLogout = env->addStaticText(L"", Scale(20, 30, 420, 160), false, true, wLogout);
+	btnLogout[0] = env->addButton(Scale(20, 170, 420, 196), wLogout, BUTTON_LOGOUT_1, L"");
+	btnLogout[1] = env->addButton(Scale(20, 202, 420, 228), wLogout, BUTTON_LOGOUT_2, L"");
+	btnLogout[2] = env->addButton(Scale(20, 234, 420, 260), wLogout, BUTTON_LOGOUT_3, L"Annulla");
+
 	wCloud = env->addWindow(Scale(300, 60, 740, 540), false, L"I miei replay (cloud)");
 	wCloud->getCloseButton()->setVisible(false);
 	wCloud->setVisible(false);
@@ -275,6 +288,7 @@ void Game::PlayerPanelFrame() {
 	}
 	wBtnPlayer->setVisible(logged && wMainMenu->isVisible());
 	UpdateCloudDeckButtons();
+	LogoutFrame();
 	SegnalaFrame(logged);
 	if(!gTitleCheckin)
 		return;
@@ -453,9 +467,65 @@ void Game::OnPlayerApiResult(const TitleCheckin::ApiResult& r) {
 			ApplyCloudDecks(r.body, manual);
 		return;
 	}
+	if(tag == "logout_check") {
+		if(logout_state != LOGOUT_CHECK)
+			return;
+		const auto who = LogoutAccount(forced_nickname);
+		if(!Ok(r) || !j.is_array())
+			return LogoutShow(LOGOUT_OFFLINE, epro::format(L"Non riesco a raggiungere il server: non posso controllare né caricare i mazzi del cloud di {}. Se esci, i file «[Cloud] …» restano su questo PC.", who),
+				L"Lascia i mazzi ed esci", nullptr, L"Annulla");
+		std::vector<CloudLocalDeck> local;
+		for(const auto& d : logout_decks)
+			local.push_back({ d.stem, d.content });
+		std::vector<CloudRemoteDeck> remote;
+		for(const auto& d : j) {
+			const auto n = JNum(d, "slot");
+			if(n >= 1 && n <= 10)
+				remote.push_back({ static_cast<int>(n), JStr(d, "name"), JStr(d, "ydk") });
+		}
+		const auto plan = PlanCloudLogout(local, remote);
+		std::wstring names;
+		int modified = 0;
+		for(size_t i = 0; i < plan.size(); ++i) {
+			logout_decks[i].modified = plan[i].modified;
+			logout_decks[i].slot = plan[i].slot;
+			if(!plan[i].modified)
+				continue;
+			if(++modified <= 6)
+				names += (names.empty() ? L"" : L", ") + W(logout_decks[i].name);
+		}
+		if(modified > 6)
+			names += epro::format(L" e altri {}", modified - 6);
+		if(!modified) {
+			const auto n = LogoutDeleteFiles(false);
+			return FinishLogout(epro::format(L"Tolti da questo PC {} mazzi del cloud (la copia nel cloud resta).", n));
+		}
+		return LogoutShow(LOGOUT_QUESTION, epro::format(L"Su questo PC ci sono {} mazzi del cloud di {} modificati e non ancora caricati: {}.", modified, who, names),
+			L"Carica le modifiche ed esci", L"Esci senza caricare", L"Annulla");
+	}
+	if(tag == "logout_put") {
+		if(logout_state != LOGOUT_UPLOAD || !logout_inflight)
+			return;
+		logout_inflight = false;
+		auto& d = logout_decks[logout_pos];
+		if(Ok(r)) {
+			logout_next_ms = NowMs() + 3000;
+			logout_pos++;
+			return;
+		}
+		const auto err = r.transport_ok ? nlohmann::json::parse(r.body, nullptr, false) : nlohmann::json();
+		if(r.status_code == 429) { // si ritenta lo stesso mazzo
+			logout_next_ms = NowMs() + std::clamp(JNum(err, "retry_after_s"), 1LL, 60LL) * 1000;
+			return;
+		}
+		d.failed = true;
+		d.reason = r.status_code == 409 ? "nome già usato da un altro slot" : r.status_code == 400 ? "mazzo non valido" : "il server non risponde";
+		logout_pos++;
+		return;
+	}
 	if(tag == "cloud_put" || tag == "cloud_del") {
 		if(Ok(r)) {
-			cloud_wait_until_ms = NowMs() + 10000;
+			cloud_wait_until_ms = NowMs() + 3000;
 			say(stCloudDeckStatus, tag == "cloud_put" ? L"Mazzo salvato nel cloud." : L"Slot svuotato.");
 			QueuePlayerApi("cloud_list", "GET", "/v1/client/me/cloud-decks");
 			return;
@@ -537,7 +607,181 @@ void Game::UpdateCloudDeckButtons() {
 	btnCloudDeckDelete->setEnabled(!secs && used);
 }
 
-// Regola 3 della forma (cloud-mazzi.md): mai cancellare file locali, i file stanno nella radice di deck/ come "[Cloud] <slot>.ydk".
+// Logout: prima dei file [Cloud] locali (deck/ radice) si decide cosa farne; FinishLogout e' il vecchio logout, invariato.
+void Game::FinishLogout(const std::wstring& nota) {
+	logout_state = LOGOUT_NONE;
+	logout_inflight = false;
+	if(wLogout->isVisible())
+		HideElement(wLogout);
+	// Logout is instant, no confirmation window: symmetric
+	// with how casually a credential is entered — nothing
+	// destructive happens on this client's side beyond the
+	// D104 binding, which ClearForLogout() resets right
+	// here.
+	//
+	// FASE 27.2-bis: le due righe sotto il clear non sono
+	// rifinitura. Prima il logout cancellava davvero ma non
+	// diceva niente (solo l'etichetta che passava a Login) e
+	// **non svuotava la casella**: riaprendo Login ci si
+	// ritrovava dentro la chiave vecchia — cioe' proprio
+	// quella sbagliata — pronta da risalvare. E' la cosa che
+	// il 2026-09-25 ha fatto sembrare il logout rotto, e che
+	// smentiva il commento che stava qui ("can always log
+	// back in immediately"): vero sul modello, falso sullo
+	// schermo, perche' il campo ripopolato rimandava dritto
+	// all'errore.
+	gGameConfig->titleCredential.clear();
+	SaveConfig();
+	if(gTitleStore)
+		gTitleStore->ClearForLogout();
+	UpdateTitleAuthButton();
+	// dalla finestra di logout il menu e' nascosto: ClearPlayerProfile lo rimostrerebbe con una dissolvenza che corre insieme a quella di HideElement qui sotto
+	if(!wMainMenu->isVisible())
+		wMainMenu->setVisible(true);
+	ClearPlayerProfile();
+	ebTitleCredential->setText(L"");
+	// FASE 133: niente piu' wMessage qui. Il giro dopo, il prompt
+	// automatico di MainLoop (chiave vuota + menu visibile) apriva
+	// wTitleAuth SOPRA il messaggio ancora aperto, e finche' wMessage
+	// e' visibile OnEvent scarta ogni clic tranne il suo OK: Salva
+	// non faceva niente. Si va dritti alla finestra della chiave e la
+	// frase sta dentro di lei.
+	std::wstring text = L"Disconnesso: la chiave è stata cancellata da questo client.\n"
+						L"La point list personalizzata resta caricata fino alla chiusura del gioco.";
+	if(!nota.empty())
+		text += L"\n" + nota;
+	stTitleAuthStatus->setText(text.data());
+	title_auth_prompted = true;
+	HideElement(wMainMenu);
+	ShowElement(wTitleAuth);
+}
+
+void Game::StartLogout() {
+	logout_decks.clear();
+	const auto folder = epro::path_string(DeckManager::GetDeckFolder());
+	for(auto& file : Utils::FindFiles(DeckManager::GetDeckFolder(), { EPRO_TEXT("ydk") })) {
+		file.erase(file.size() - 4);
+		LogoutDeck d;
+		d.stem = Utils::ToUTF8IfNeeded(file);
+		// solo radice e prefisso "[Cloud] ": gli altri mazzi non si toccano mai
+		if(d.stem.find_first_of("/\\") != std::string::npos || CloudDeckSlotName(d.stem) == d.stem)
+			continue;
+		d.name = CloudDeckSlotName(d.stem);
+		ReadFile(folder + EPRO_TEXT("/") + file + EPRO_TEXT(".ydk"), d.content);
+		logout_decks.push_back(std::move(d));
+	}
+	if(logout_decks.empty())
+		return FinishLogout(L"");
+	HideElement(wMainMenu);
+	LogoutShow(LOGOUT_CHECK, epro::format(L"Controllo i mazzi del cloud di {}…", LogoutAccount(forced_nickname)), nullptr, nullptr, L"Annulla");
+	QueuePlayerApi("logout_check", "GET", "/v1/client/me/cloud-decks");
+}
+
+void Game::LogoutShow(int state, const std::wstring& text, const wchar_t* l1, const wchar_t* l2, const wchar_t* l3) {
+	logout_state = state;
+	logout_shown = -1;
+	stLogout->setText(text.data());
+	const wchar_t* labels[3] = { l1, l2, l3 };
+	for(int i = 0; i < 3; ++i) {
+		btnLogout[i]->setVisible(labels[i] != nullptr);
+		if(labels[i])
+			btnLogout[i]->setText(labels[i]);
+	}
+	if(!wLogout->isVisible())
+		ShowElement(wLogout);
+}
+
+// Cancella solo file [Cloud] della radice, scelti da StartLogout; i falliti si possono tenere.
+int Game::LogoutDeleteFiles(bool keep_failed) {
+	int n = 0;
+	for(const auto& d : logout_decks) {
+		if(keep_failed && d.failed)
+			continue;
+		if(Utils::FileDelete(epro::path_string(DeckManager::GetDeckFolder()) + EPRO_TEXT("/") + Utils::ToPathString(d.stem) + EPRO_TEXT(".ydk")))
+			n++;
+	}
+	RefreshDeck(cbDBDecks);
+	return n;
+}
+
+std::wstring Game::LogoutFailedText() {
+	std::wstring list;
+	for(const auto& d : logout_decks)
+		if(d.failed)
+			list += (list.empty() ? L"" : L", ") + epro::format(L"{} ({})", W(d.name), W(d.reason));
+	return list;
+}
+
+void Game::LogoutButton(int id) {
+	if(id == BUTTON_LOGOUT_3) { // Annulla: in ogni stato, senza cancellare niente; un'eventuale risposta in volo viene ignorata
+		logout_state = LOGOUT_NONE;
+		logout_inflight = false;
+		player_api_queue.erase(std::remove_if(player_api_queue.begin(), player_api_queue.end(), [](const auto& c) { return c.tag.compare(0, 7, "logout_") == 0; }), player_api_queue.end());
+		HideElement(wLogout);
+		ShowElement(wMainMenu);
+	} else if(logout_state == LOGOUT_OFFLINE && id == BUTTON_LOGOUT_1) {
+		FinishLogout(L"I mazzi del cloud sono rimasti su questo PC: il server non rispondeva.");
+	} else if(logout_state == LOGOUT_QUESTION && id == BUTTON_LOGOUT_1) {
+		logout_pos = 0;
+		logout_next_ms = 0;
+		LogoutShow(LOGOUT_UPLOAD, L"", nullptr, nullptr, L"Annulla");
+	} else if(logout_state == LOGOUT_QUESTION && id == BUTTON_LOGOUT_2) {
+		FinishLogout(epro::format(L"Tolti da questo PC {} mazzi del cloud; le modifiche non caricate sono perse.", LogoutDeleteFiles(false)));
+	} else if(logout_state == LOGOUT_FAILED && id == BUTTON_LOGOUT_1) {
+		const auto left = LogoutFailedText();
+		LogoutDeleteFiles(true);
+		FinishLogout(L"Rimasti su questo PC: " + left + L".");
+	}
+}
+
+// Una volta a frame (PlayerPanelFrame): un PUT alla volta, con la pausa che il server pretende fra due scritture.
+void Game::LogoutFrame() {
+	if(logout_state != LOGOUT_UPLOAD)
+		return;
+	const auto now = NowMs();
+	while(logout_pos < logout_decks.size() && !logout_decks[logout_pos].modified)
+		logout_pos++;
+	if(logout_pos >= logout_decks.size()) {
+		int ok = 0, failed = 0;
+		for(const auto& d : logout_decks) {
+			failed += d.failed;
+			ok += d.modified && !d.failed;
+		}
+		if(!failed) {
+			LogoutDeleteFiles(false);
+			return FinishLogout(epro::format(L"Caricati {} mazzi nel cloud e tolti da questo PC.", ok));
+		}
+		return LogoutShow(LOGOUT_FAILED, epro::format(L"Caricati {} mazzi. Non caricati: {}. Se esci restano su questo PC.", ok, LogoutFailedText()), L"Lascia questi ed esci", nullptr, L"Annulla");
+	}
+	// testo di attesa: solo scenico
+	static const wchar_t* const fake[] = { L"Contatto il server…", L"Impacchetto il mazzo…", L"Conto le carte…", L"Mescolo per sicurezza…",
+		L"Lucido le foil…", L"Controllo che non manchi niente…", L"Chiedo il permesso all'Oracolo…", L"Spedisco…" };
+	const int key = static_cast<int>(logout_pos) * 8 + static_cast<int>(now / 1000 % 8);
+	if(key != logout_shown) {
+		logout_shown = key;
+		int i = 0, total = 0;
+		for(size_t k = 0; k < logout_decks.size(); ++k)
+			if(logout_decks[k].modified) {
+				total++;
+				if(k <= logout_pos)
+					i++;
+			}
+		stLogout->setText(epro::format(L"Mazzo {} di {}: {}\n{}", i, total, W(logout_decks[logout_pos].name), fake[now / 1000 % 8]).data());
+	}
+	if(logout_inflight || now < logout_next_ms)
+		return;
+	auto& d = logout_decks[logout_pos];
+	if(d.slot == 0) {
+		d.failed = true;
+		d.reason = "nessuno slot libero";
+		logout_pos++;
+		return;
+	}
+	logout_inflight = true;
+	QueuePlayerApi("logout_put", "PUT", "/v1/client/cloud-decks/" + std::to_string(d.slot), nlohmann::json{ { "name", d.name }, { "ydk", d.content } }.dump());
+}
+
+// Regola 3 della forma (cloud-mazzi.md): lo scaricamento non cancella mai file locali (il logout si, StartLogout: decisione dell'utente 2026-12-24); i file stanno nella radice di deck/ come "[Cloud] <slot>.ydk".
 void Game::ApplyCloudDecks(const std::string& body, bool manual) {
 	const auto j = nlohmann::json::parse(body, nullptr, false);
 	if(!j.is_array())
@@ -772,6 +1016,11 @@ void Game::OnPlayerPanelButton(int id) {
 		QueuePlayerApi("cloud_list", "GET", "/v1/client/me/cloud-decks");
 		HideElement(wPlayer);
 		ShowElement(wCloudDecks);
+		break;
+	case BUTTON_LOGOUT_1:
+	case BUTTON_LOGOUT_2:
+	case BUTTON_LOGOUT_3:
+		LogoutButton(id);
 		break;
 	case BUTTON_CLOUDDECK_CLOSE:
 		HideElement(wCloudDecks);

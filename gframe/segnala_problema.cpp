@@ -99,7 +99,7 @@ void ScriviMarcatore(const char* valore) {
 
 void SegnalaAvvioClient() {
 	// una riga per avvio: le righe d'errore allegate a una segnalazione dicono da quale build vengono
-	ErrorLog(epro::format("Avvio del client: build {} (EDOPro {}.{}.{}, {})", update::CLIENT_UPDATE_VERSION, EDOPRO_VERSION_MAJOR, EDOPRO_VERSION_MINOR, EDOPRO_VERSION_PATCH, Piattaforma()));
+	ErrorLog(epro::format("Avvio del client: " CLIENT_RELEASE_TAG ", build {} (EDOPro {}.{}.{}, {})", update::CLIENT_UPDATE_VERSION, EDOPRO_VERSION_MAJOR, EDOPRO_VERSION_MINOR, EDOPRO_VERSION_PATCH, Piattaforma()));
 #if !EDOPRO_ANDROID
 	std::string prev;
 	LeggiFile(EPRO_TEXT("chiusura_pulita"), prev);
@@ -339,7 +339,7 @@ void Game::SegnalaApri(IpotesiBlocco ip) {
 #if EDOPRO_ANDROID
 	d.dispositivo = porting::getDeviceModel();
 #endif
-	d.versione_client = epro::format("{}.{}.{} (build {})", EDOPRO_VERSION_MAJOR, EDOPRO_VERSION_MINOR, EDOPRO_VERSION_PATCH, update::CLIENT_UPDATE_VERSION);
+	d.versione_client = epro::format(CLIENT_RELEASE_TAG " build {} (EDOPro {}.{}.{})", update::CLIENT_UPDATE_VERSION, EDOPRO_VERSION_MAJOR, EDOPRO_VERSION_MINOR, EDOPRO_VERSION_PATCH);
 	d.dove = dInfo.isReplay ? "Replay" : dInfo.isInDuel ? "Partita" : wMainMenu->isVisible() ? "Menu principale" : "Altra schermata";
 	{ // registro degli errori: ultime righe, ripulito, mai oltre il tetto del bot
 		std::string log;

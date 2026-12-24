@@ -789,6 +789,25 @@ public:
 	void FillCloudDeckList();
 	void UpdateCloudDeckButtons();
 	void ApplyCloudDecks(const std::string& body, bool manual);
+	// Logout con mazzi [Cloud] locali: finestra a stati, un PUT alla volta (player_panel.cpp)
+	enum { LOGOUT_NONE, LOGOUT_CHECK, LOGOUT_OFFLINE, LOGOUT_QUESTION, LOGOUT_UPLOAD, LOGOUT_FAILED };
+	struct LogoutDeck { std::string stem, name, content, reason; int slot = 0; bool modified = false, failed = false; };
+	irr::gui::IGUIWindow* wLogout;
+	irr::gui::IGUIStaticText* stLogout;
+	irr::gui::IGUIButton* btnLogout[3];
+	std::vector<LogoutDeck> logout_decks;
+	int logout_state = LOGOUT_NONE;
+	size_t logout_pos = 0;
+	bool logout_inflight = false;
+	long long logout_next_ms = 0;
+	int logout_shown = -1;
+	void StartLogout();
+	void FinishLogout(const std::wstring& nota);
+	void LogoutFrame();
+	void LogoutShow(int state, const std::wstring& text, const wchar_t* l1, const wchar_t* l2, const wchar_t* l3);
+	void LogoutButton(int id);
+	int LogoutDeleteFiles(bool keep_failed);
+	std::wstring LogoutFailedText();
 	bool player_profile_requested = false;
 	// FASE 124d (judge_chat.cpp): scheda «Judge Chat» di wInfos. Il bot decide tutto (livello, quota, coda, regole): qui solo UI.
 	struct JudgeMsg {

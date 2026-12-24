@@ -87,8 +87,8 @@ std::vector<std::wstring> Wrap(irr::gui::CGUITTFont* f, const std::wstring& text
 const std::vector<std::wstring>& Instructions(bool tournament, bool spectator, bool replay) {
 	static std::vector<std::wstring> v;
 	// Il riquadro deve stare nel frame senza scorrere (2026-12-24): i messaggi rimasti li dice la riga sopra il campo, l'ora il conto alla
-	// rovescia, e la parola ambigua la segnala il bot quando capita. Il bot toglie la punteggiatura (names.ts, norm): niente simboli.
-	v = { L"Carte: il nome intero, in inglese o in italiano, senza simboli. Es. Mago Nero",
+	// rovescia, e la parola ambigua la segnala il bot quando capita. Le carte fra $ (names.ts): con un $ il bot cerca solo li'.
+	v = { L"Carte fra $, in inglese o in italiano: $Mago Nero$",
 		L"Archetipi fra quadre: [Orcust]",
 		L"Turni: T1, T2… (il contatore è accanto alle fasi)",
 		tournament ? L"In torneo niente consigli: chiedi cosa è successo e perché" : L"Chiedi cosa è successo, perché, o come giocarla meglio" };
