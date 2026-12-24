@@ -109,7 +109,8 @@ jobs:
   build-linux:
     name: Build Linux (client)
     needs: test
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
+    # anche i rami prova-*: sono le build di prova che l'agente fa partire da solo con un push (utente, 2026-12-24); i rilasci restano dell'utente
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/prova-')))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
